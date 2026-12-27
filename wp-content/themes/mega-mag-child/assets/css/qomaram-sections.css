@@ -552,3 +552,569 @@
 		font-size: 21px;
 	}
 }
+
+
+/* 4. Plot Types (انواع قطعات), Martyrs Directory (قطعه شهدا) & Single Martyr Profile */
+.qomaram-btn--outline {
+	background-color: #ffffff;
+	color: #017a5c !important;
+	border: 1.5px solid #017a5c;
+}
+
+.qomaram-btn--outline:hover {
+	background-color: #017a5c;
+	color: #ffffff !important;
+}
+
+.qomaram-btn--block {
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.qomaram-breadcrumb {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 24px 0 18px;
+	font-size: 13px;
+	color: #64748b;
+}
+
+.qomaram-breadcrumb a {
+	color: #017a5c;
+	text-decoration: none;
+	font-weight: 600;
+}
+
+.qomaram-breadcrumb a:hover {
+	text-decoration: underline;
+}
+
+.qomaram-plot-types {
+	padding: 20px 0 60px;
+}
+
+.qomaram-plot-types__lead {
+	margin: 0 0 28px;
+	font-size: 15px;
+	line-height: 1.9;
+	color: #475569;
+}
+
+.qomaram-plot-types__grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 24px;
+}
+
+.qomaram-plot-card {
+	background: #ffffff;
+	border: 1px solid #e5e7eb;
+	border-radius: 22px;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	box-shadow: 0 10px 26px rgba(17, 24, 39, 0.05);
+	transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.qomaram-plot-card--featured {
+	border: 2px solid #017a5c;
+	box-shadow: 0 14px 34px rgba(1, 122, 92, 0.12);
+}
+
+.qomaram-plot-card:hover {
+	transform: translateY(-4px);
+}
+
+.qomaram-plot-card__media {
+	position: relative;
+	display: block;
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+	background: #1f2937;
+}
+
+.qomaram-plot-card__media img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.qomaram-plot-card__badge {
+	position: absolute;
+	top: 14px;
+	right: 14px;
+	padding: 6px 14px;
+	border-radius: 999px;
+	background: rgba(1, 122, 92, 0.92);
+	color: #ffffff;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.qomaram-plot-card__body {
+	padding: 22px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	flex: 1 1 auto;
+}
+
+.qomaram-plot-card__title {
+	margin: 0;
+	font-size: 20px;
+	font-family: 'Pinar-Bold', 'Pinar-fonts-pack', 'Iranyekan', sans-serif;
+}
+
+.qomaram-plot-card__title a {
+	color: #1f2937;
+	text-decoration: none;
+}
+
+.qomaram-plot-card__title a:hover {
+	color: #017a5c;
+}
+
+.qomaram-plot-card__desc {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.85;
+	color: #5b6472;
+}
+
+.qomaram-plot-card__footer {
+	margin-top: auto;
+	padding-top: 12px;
+}
+
+/* Search Box */
+.qomaram-directory {
+	padding: 12px 0 70px;
+}
+
+.qomaram-search-box {
+	background: #ffffff;
+	border: 1px solid #e2e8f0;
+	border-radius: 22px;
+	padding: 24px;
+	margin-bottom: 30px;
+	box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+}
+
+.qomaram-search-box__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-bottom: 18px;
+}
+
+.qomaram-search-box__title {
+	margin: 0;
+	font-size: 18px;
+	color: #1e293b;
+	font-family: 'Pinar-Bold', 'Pinar-fonts-pack', 'Iranyekan', sans-serif;
+}
+
+.qomaram-search-box__count {
+	padding: 5px 14px;
+	border-radius: 999px;
+	background: rgba(1, 122, 92, 0.1);
+	color: #017a5c;
+	font-size: 13px;
+	font-weight: 700;
+}
+
+.qomaram-search-box__fields {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: 14px;
+	margin-bottom: 18px;
+}
+
+.qomaram-field label {
+	display: block;
+	margin-bottom: 6px;
+	font-size: 13px;
+	font-weight: 700;
+	color: #334155;
+}
+
+.qomaram-field input {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 10px 14px;
+	border-radius: 12px;
+	border: 1px solid #cbd5e1;
+	background: #f8fafc;
+	font-size: 14px;
+	color: #0f172a;
+	transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.qomaram-field input:focus {
+	outline: none;
+	border-color: #017a5c;
+	background: #ffffff;
+}
+
+.qomaram-search-box__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+/* Directory Result Cards */
+.qomaram-directory__grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 22px;
+}
+
+.qomaram-martyr-card {
+	background: #ffffff;
+	border: 1px solid #e5e7eb;
+	border-radius: 20px;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	box-shadow: 0 8px 22px rgba(17, 24, 39, 0.05);
+}
+
+.qomaram-martyr-card__media {
+	position: relative;
+	display: block;
+	aspect-ratio: 16 / 10;
+	overflow: hidden;
+	background: #f1f5f9;
+}
+
+.qomaram-martyr-card__media img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.qomaram-martyr-card__media-tag {
+	position: absolute;
+	bottom: 10px;
+	right: 10px;
+	padding: 4px 12px;
+	border-radius: 999px;
+	background: rgba(15, 23, 42, 0.72);
+	color: #ffffff;
+	font-size: 12px;
+}
+
+.qomaram-martyr-card__body {
+	padding: 18px;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	flex: 1 1 auto;
+}
+
+.qomaram-martyr-card__name {
+	margin: 0;
+	font-size: 18px;
+	font-family: 'Pinar-Bold', 'Pinar-fonts-pack', 'Iranyekan', sans-serif;
+}
+
+.qomaram-martyr-card__name a {
+	color: #0f172a;
+	text-decoration: none;
+}
+
+.qomaram-martyr-card__name a:hover {
+	color: #017a5c;
+}
+
+.qomaram-martyr-card__specs {
+	margin: 0;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px 12px;
+	background: #f8fafc;
+	border-radius: 14px;
+	padding: 12px;
+}
+
+.qomaram-martyr-card__specs div {
+	display: flex;
+	gap: 4px;
+	font-size: 13px;
+}
+
+.qomaram-martyr-card__specs dt {
+	margin: 0;
+	color: #64748b;
+	font-weight: 600;
+}
+
+.qomaram-martyr-card__specs dd {
+	margin: 0;
+	color: #0f172a;
+	font-weight: 700;
+}
+
+.qomaram-martyr-card__footer {
+	margin-top: auto;
+}
+
+.qomaram-pagination ul.page-numbers {
+	list-style: none;
+	margin: 30px 0 0;
+	padding: 0;
+	display: flex;
+	justify-content: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.qomaram-pagination .page-numbers a,
+.qomaram-pagination .page-numbers span {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 38px;
+	height: 38px;
+	padding: 0 12px;
+	border-radius: 10px;
+	border: 1px solid #d1d5db;
+	background: #ffffff;
+	color: #1f2937;
+	text-decoration: none;
+	font-size: 14px;
+}
+
+.qomaram-pagination .page-numbers.current {
+	background: #017a5c;
+	border-color: #017a5c;
+	color: #ffffff;
+}
+
+/* Single Martyr Profile */
+.qomaram-martyr-profile {
+	padding: 12px 20px 70px;
+}
+
+.qomaram-martyr-profile__hero {
+	display: grid;
+	grid-template-columns: minmax(280px, 0.95fr) minmax(0, 1.35fr);
+	gap: 28px;
+	background: #ffffff;
+	border: 1px solid #e5e7eb;
+	border-radius: 24px;
+	padding: 24px;
+	margin-bottom: 40px;
+	box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+	align-items: stretch;
+}
+
+.qomaram-martyr-profile__grave {
+	position: relative;
+	border-radius: 18px;
+	overflow: hidden;
+	min-height: 280px;
+	background: #1f2937;
+}
+
+.qomaram-martyr-profile__grave img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.qomaram-martyr-profile__info {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.qomaram-martyr-profile__eyebrow {
+	align-self: flex-start;
+	padding: 5px 14px;
+	border-radius: 999px;
+	background: rgba(1, 122, 92, 0.12);
+	color: #017a5c;
+	font-size: 13px;
+	font-weight: 700;
+}
+
+.qomaram-martyr-profile__title {
+	margin: 0;
+	font-size: 26px;
+	color: #0f172a;
+	font-family: 'Pinar-Bold', 'Pinar-fonts-pack', 'Iranyekan', sans-serif;
+}
+
+.qomaram-martyr-profile__specs {
+	margin: 0;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+}
+
+.qomaram-martyr-profile__specs div {
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 14px;
+	padding: 12px 14px;
+}
+
+.qomaram-martyr-profile__spec-wide {
+	grid-column: 1 / -1;
+}
+
+.qomaram-martyr-profile__specs dt {
+	margin: 0 0 4px;
+	font-size: 12px;
+	color: #64748b;
+}
+
+.qomaram-martyr-profile__specs dd {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 700;
+	color: #0f172a;
+}
+
+.qomaram-martyr-profile__actions {
+	margin-top: auto;
+}
+
+.qomaram-martyr-profile__bio {
+	margin-bottom: 42px;
+}
+
+.qomaram-martyr-profile__bio-card {
+	background: #ffffff;
+	border: 1px solid #e5e7eb;
+	border-radius: 22px;
+	padding: 26px;
+	font-size: 15px;
+	line-height: 2;
+	color: #334155;
+	text-align: justify;
+}
+
+.qomaram-martyr-profile__bio-empty {
+	margin: 0;
+	color: #64748b;
+}
+
+/* Blurred Map Coming Soon */
+.qomaram-map-coming-soon {
+	position: relative;
+	min-height: 360px;
+	border-radius: 24px;
+	overflow: hidden;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 28px 20px;
+	background: #1e293b;
+}
+
+.qomaram-map-coming-soon__bg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	filter: blur(3px);
+	transform: scale(1.03);
+	z-index: 1;
+}
+
+.qomaram-map-coming-soon__veil {
+	position: absolute;
+	inset: 0;
+	background: rgba(15, 23, 42, 0.42);
+	backdrop-filter: blur(3px);
+	-webkit-backdrop-filter: blur(3px);
+	z-index: 2;
+}
+
+.qomaram-map-coming-soon__overlay {
+	position: relative;
+	z-index: 3;
+	max-width: 560px;
+	width: 100%;
+	text-align: center;
+	padding: 28px 24px;
+	border-radius: 20px;
+	background: rgba(15, 23, 42, 0.56);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+	border: 1px solid rgba(255, 255, 255, 0.28);
+	color: #ffffff;
+}
+
+.qomaram-map-coming-soon__title {
+	margin: 0 0 10px;
+	color: #ffffff !important;
+	font-size: 21px;
+	font-family: 'Pinar-Bold', 'Pinar-fonts-pack', 'Iranyekan', sans-serif;
+}
+
+.qomaram-map-coming-soon__text {
+	margin: 0 0 16px;
+	color: #e2e8f0 !important;
+	font-size: 14px;
+	line-height: 1.85;
+}
+
+.qomaram-map-coming-soon__loc {
+	display: inline-block;
+	padding: 7px 16px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.14);
+	border: 1px solid rgba(255, 255, 255, 0.3);
+	color: #ffffff;
+	font-size: 13px;
+	font-weight: 700;
+}
+
+@media (max-width: 1024px) {
+	.qomaram-search-box__fields {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.qomaram-directory__grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.qomaram-martyr-profile__hero {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 640px) {
+	.qomaram-plot-types__grid,
+	.qomaram-search-box__fields,
+	.qomaram-directory__grid,
+	.qomaram-martyr-profile__specs {
+		grid-template-columns: 1fr;
+	}
+
+	.qomaram-martyr-profile {
+		padding: 12px 14px 50px;
+	}
+
+	.qomaram-martyr-profile__hero,
+	.qomaram-search-box,
+	.qomaram-martyr-profile__bio-card {
+		padding: 18px;
+	}
+
+	.qomaram-martyr-profile__title {
+		font-size: 21px;
+	}
+}

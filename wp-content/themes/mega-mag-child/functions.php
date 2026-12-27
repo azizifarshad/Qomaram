@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once get_stylesheet_directory() . '/inc/martyrs-cpt.php';
+
 add_action( 'wp_enqueue_scripts', 'mega_mag_child_enqueue_styles', 20 );
 /**
  * Enqueue parent-generated user CSS, child theme stylesheet, and custom section assets.
@@ -117,6 +119,7 @@ function qomaram_martyrs_section_shortcode( $atts = array() ) {
 	$atts = shortcode_atts(
 		array(
 			'instance_id'    => 'martyrs-' . $instance_seq,
+			'source'         => 'posts',
 			'title_light'    => 'قطعه',
 			'title_bold'     => 'شهدا',
 			'category'       => 'ghate-shohada',
@@ -134,6 +137,10 @@ function qomaram_martyrs_section_shortcode( $atts = array() ) {
 	);
 
 	$atts['posts_per_page'] = max( 1, min( 12, absint( $atts['posts_per_page'] ) ) );
+
+	if ( '' === trim( $atts['more_url'] ) && 'martyrs' === $atts['source'] ) {
+		$atts['more_url'] = qomaram_get_martyrs_directory_url();
+	}
 
 	if ( '' === trim( $atts['more_url'] ) && '' !== trim( $atts['category'] ) ) {
 		$term = get_category_by_slug( sanitize_title( $atts['category'] ) );
@@ -172,4 +179,24 @@ function qomaram_virtual_ziyarat_shortcode( $atts = array() ) {
 	);
 
 	return qomaram_render_section_partial( 'template-parts/sections/virtual-ziyarat', $atts );
+}
+
+add_shortcode( 'qomaram_plot_types', 'qomaram_plot_types_shortcode' );
+/**
+ * Shortcode for the Cemetery Plot Types hub (انواع قطعات).
+ *
+ * @return string
+ */
+function qomaram_plot_types_shortcode() {
+	return qomaram_render_section_partial( 'template-parts/sections/plot-types' );
+}
+
+add_shortcode( 'qomaram_martyrs_directory', 'qomaram_martyrs_directory_shortcode' );
+/**
+ * Shortcode for the searchable Martyrs Plot directory (انواع قطعات -> قطعه شهدا).
+ *
+ * @return string
+ */
+function qomaram_martyrs_directory_shortcode() {
+	return qomaram_render_section_partial( 'template-parts/sections/martyrs-directory' );
 }

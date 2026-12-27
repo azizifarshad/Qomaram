@@ -1,6 +1,6 @@
 <?php
 /**
- * Reusable Martyrs Showcase section (poster + descriptive text + category posts slider).
+ * Reusable Martyrs Showcase section (poster + descriptive text + posts/martyrs slider).
  *
  * @package mega-mag-child
  */
@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $instance_id    = sanitize_html_class( isset( $args['instance_id'] ) ? $args['instance_id'] : 'martyrs-section' );
+$source         = isset( $args['source'] ) ? $args['source'] : 'posts';
 $title_light    = isset( $args['title_light'] ) ? $args['title_light'] : '';
 $title_bold     = isset( $args['title_bold'] ) ? $args['title_bold'] : '';
 $category_slug  = isset( $args['category'] ) ? sanitize_title( $args['category'] ) : '';
@@ -22,21 +23,80 @@ $more_label     = isset( $args['more_label'] ) ? $args['more_label'] : '';
 $more_url       = isset( $args['more_url'] ) ? $args['more_url'] : '';
 $fallback_image = isset( $args['fallback_image'] ) ? $args['fallback_image'] : '';
 
-$query_args = array(
-	'post_type'           => 'post',
-	'post_status'         => 'publish',
-	'posts_per_page'      => $posts_per_page > 0 ? $posts_per_page : 8,
-	'ignore_sticky_posts' => true,
-);
+$slides = array();
+$limit  = $posts_per_page > 0 ? $posts_per_page : 8;
 
-if ( '' !== $category_slug ) {
-	$query_args['category_name'] = $category_slug;
+if ( 'martyrs' === $source && post_type_exists( QOMARAM_MARTYR_CPT ) ) {
+	$martyr_query = new WP_Query(
+		array(
+			'post_type'      => QOMARAM_MARTYR_CPT,
+			'post_status'    => 'publish',
+			'posts_per_page' => $limit,
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+			'meta_query'     => array(
+				array(
+					'key'   => '_qomaram_show_on_home',
+					'value' => '1',
+				),
+			),
+		)
+	);
+
+	if ( $martyr_query->have_posts() ) {
+		while ( $martyr_query->have_posts() ) {
+			$martyr_query->the_post();
+			$teaser   = qomaram_get_martyr_home_teaser_data( get_the_ID() );
+			$summary  = '' !== $teaser['summary'] ? wp_trim_words( $teaser['summary'], 22, '...' ) : wp_trim_words( wp_strip_all_tags( get_the_content() ), 18, '...' );
+			$slides[] = array(
+				'title'     => $teaser['title'],
+				'image_url' => $teaser['image_url'],
+				'excerpt'   => $summary,
+				'date'      => get_the_date(),
+				'permalink' => $teaser['permalink'],
+				'cta'       => 'مشاهده پرونده شهید',
+			);
+		}
+		wp_reset_postdata();
+	}
 }
 
-$section_query = new WP_Query( $query_args );
-$swiper_id     = 'qomaram-swiper-' . $instance_id;
-$prev_id       = 'qomaram-prev-' . $instance_id;
-$next_id       = 'qomaram-next-' . $instance_id;
+if ( empty( $slides ) ) {
+	$query_args = array(
+		'post_type'           => 'post',
+		'post_status'         => 'publish',
+		'posts_per_page'      => $limit,
+		'ignore_sticky_posts' => true,
+	);
+
+	if ( '' !== $category_slug ) {
+		$query_args['category_name'] = $category_slug;
+	}
+
+	$section_query = new WP_Query( $query_args );
+	if ( $section_query->have_posts() ) {
+		while ( $section_query->have_posts() ) {
+			$section_query->the_post();
+			$thumb_url = get_the_post_thumbnail_url( get_the_ID(), 'medium_large' );
+			if ( ! $thumb_url ) {
+				$thumb_url = $fallback_image;
+			}
+			$slides[] = array(
+				'title'     => get_the_title(),
+				'image_url' => $thumb_url,
+				'excerpt'   => wp_trim_words( get_the_excerpt(), 18, '...' ),
+				'date'      => get_the_date(),
+				'permalink' => get_permalink(),
+				'cta'       => 'مطالعه مطلب',
+			);
+		}
+		wp_reset_postdata();
+	}
+}
+
+$swiper_id = 'qomaram-swiper-' . $instance_id;
+$prev_id   = 'qomaram-prev-' . $instance_id;
+$next_id   = 'qomaram-next-' . $instance_id;
 ?>
 <section class="qomaram-section qomaram-martyrs" id="<?php echo esc_attr( $instance_id ); ?>" aria-label="<?php echo esc_attr( trim( $title_light . ' ' . $title_bold ) ); ?>">
 	<div class="qomaram-section-header">
@@ -84,7 +144,7 @@ $next_id       = 'qomaram-next-' . $instance_id;
 		</aside>
 
 		<div class="qomaram-martyrs__slider-col">
-			<?php if ( $section_query->have_posts() ) : ?>
+			<?php if ( ! empty( $slides ) ) : ?>
 				<div
 					id="<?php echo esc_attr( $swiper_id ); ?>"
 					class="swiper swiper-container qomaram-martyrs-swiper"
@@ -93,38 +153,29 @@ $next_id       = 'qomaram-next-' . $instance_id;
 					data-next="#<?php echo esc_attr( $next_id ); ?>"
 				>
 					<div class="swiper-wrapper">
-						<?php
-						while ( $section_query->have_posts() ) :
-							$section_query->the_post();
-							$thumb_url = get_the_post_thumbnail_url( get_the_ID(), 'medium_large' );
-							if ( ! $thumb_url ) {
-								$thumb_url = $fallback_image;
-							}
-							$excerpt = wp_trim_words( get_the_excerpt(), 18, '...' );
-							?>
+						<?php foreach ( $slides as $slide ) : ?>
 							<article class="swiper-slide qomaram-post-card">
-								<a class="qomaram-post-card__thumb" href="<?php the_permalink(); ?>">
-									<?php if ( $thumb_url ) : ?>
-										<img src="<?php echo esc_url( $thumb_url ); ?>" alt="<?php the_title_attribute(); ?>" loading="lazy" />
+								<a class="qomaram-post-card__thumb" href="<?php echo esc_url( $slide['permalink'] ); ?>">
+									<?php if ( ! empty( $slide['image_url'] ) ) : ?>
+										<img src="<?php echo esc_url( $slide['image_url'] ); ?>" alt="<?php echo esc_attr( $slide['title'] ); ?>" loading="lazy" />
 									<?php endif; ?>
 								</a>
 								<div class="qomaram-post-card__body">
 									<h3 class="qomaram-post-card__title">
-										<a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
+										<a href="<?php echo esc_url( $slide['permalink'] ); ?>"><?php echo esc_html( $slide['title'] ); ?></a>
 									</h3>
-									<?php if ( '' !== trim( $excerpt ) ) : ?>
-										<p class="qomaram-post-card__excerpt"><?php echo esc_html( $excerpt ); ?></p>
+									<?php if ( '' !== trim( $slide['excerpt'] ) ) : ?>
+										<p class="qomaram-post-card__excerpt"><?php echo esc_html( $slide['excerpt'] ); ?></p>
 									<?php endif; ?>
 									<div class="qomaram-post-card__meta">
-										<span class="qomaram-post-card__date"><?php echo esc_html( get_the_date() ); ?></span>
-										<a class="qomaram-post-card__readmore" href="<?php the_permalink(); ?>">مطالعه مطلب</a>
+										<span class="qomaram-post-card__date"><?php echo esc_html( $slide['date'] ); ?></span>
+										<a class="qomaram-post-card__readmore" href="<?php echo esc_url( $slide['permalink'] ); ?>"><?php echo esc_html( $slide['cta'] ); ?></a>
 									</div>
 								</div>
 							</article>
-						<?php endwhile; ?>
+						<?php endforeach; ?>
 					</div>
 				</div>
-				<?php wp_reset_postdata(); ?>
 			<?php else : ?>
 				<div class="qomaram-martyrs__empty">
 					<div class="qomaram-martyrs__empty-icon" aria-hidden="true">❖</div>
