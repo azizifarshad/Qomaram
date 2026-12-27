@@ -1,6 +1,6 @@
 <?php
 /**
- * Mega Mag Child theme setup and asset loading.
+ * Mega Mag Child theme setup, assets, and custom Qomaram section shortcodes.
  *
  * @package mega-mag-child
  */
@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 add_action( 'wp_enqueue_scripts', 'mega_mag_child_enqueue_styles', 20 );
 /**
- * Enqueue parent-generated user custom CSS (when present) and the child stylesheet.
+ * Enqueue parent-generated user CSS, child theme stylesheet, and custom section assets.
  */
 function mega_mag_child_enqueue_styles() {
 	$deps = wp_style_is( 'theme-style', 'enqueued' ) ? array( 'theme-style' ) : array();
@@ -35,4 +35,141 @@ function mega_mag_child_enqueue_styles() {
 		$deps,
 		file_exists( $child_style_path ) ? (string) filemtime( $child_style_path ) : '1.0.0'
 	);
+
+	$sections_css_rel  = '/assets/css/qomaram-sections.css';
+	$sections_css_path = get_stylesheet_directory() . $sections_css_rel;
+	if ( file_exists( $sections_css_path ) ) {
+		wp_enqueue_style(
+			'qomaram-sections-style',
+			get_stylesheet_directory_uri() . $sections_css_rel,
+			array( 'mega-mag-child-style' ),
+			(string) filemtime( $sections_css_path )
+		);
+	}
+
+	$sections_js_rel  = '/assets/js/qomaram-sections.js';
+	$sections_js_path = get_stylesheet_directory() . $sections_js_rel;
+	if ( file_exists( $sections_js_path ) ) {
+		$js_deps = array();
+		if ( wp_script_is( 'swiper', 'registered' ) || wp_script_is( 'swiper', 'enqueued' ) ) {
+			$js_deps[] = 'swiper';
+		}
+		wp_enqueue_script(
+			'qomaram-sections-script',
+			get_stylesheet_directory_uri() . $sections_js_rel,
+			$js_deps,
+			(string) filemtime( $sections_js_path ),
+			true
+		);
+	}
+}
+
+/**
+ * Render a child-theme template partial and return its buffered HTML.
+ *
+ * @param string $slug Relative template path inside the child theme.
+ * @param array  $args Template arguments passed via get_template_part().
+ * @return string
+ */
+function qomaram_render_section_partial( $slug, $args = array() ) {
+	ob_start();
+	get_template_part( $slug, null, $args );
+	return ob_get_clean();
+}
+
+add_shortcode( 'qomaram_org_intro', 'qomaram_org_intro_shortcode' );
+/**
+ * Shortcode for the Qomaram Cemeteries Organization introduction block.
+ *
+ * @param array $atts Shortcode attributes.
+ * @return string
+ */
+function qomaram_org_intro_shortcode( $atts = array() ) {
+	$atts = shortcode_atts(
+		array(
+			'title_light' => 'معرفی سازمان',
+			'title_bold'  => 'آرامستان‌های شهرداری قم',
+			'subtitle'    => 'سازمان آرامستان‌های بهشت معصومه (س) شهرداری قم',
+			'text'        => 'سازمان آرامستان‌های بهشت معصومه (س) شهرداری قم با هدف ارائه خدمات شایسته، دقیق و عزتمندانه به شهروندان و زائران گرامی، مدیریت امور تدفین، ساماندهی و نگهداری قطعات، ثبت و جستجوی الکترونیکی متوفیان و پاسداشت یاد و جایگاه والای شهدا و مفاخر این شهر مقدس را بر عهده دارد.',
+			'image'       => 'https://qomaram.ir/wp-content/uploads/2024/12/2134968.jpg',
+			'logo'        => 'https://qomaram.ir/wp-content/uploads/2024/04/1-1.png',
+			'cta_label'   => 'آشنایی بیشتر با سازمان',
+			'cta_url'     => home_url( '/%d8%af%d8%b1%d8%a8%d8%a7%d8%b1%d9%87-%d8%b3%d8%a7%d8%b2%d9%85%d8%a7%d9%86/' ),
+		),
+		$atts,
+		'qomaram_org_intro'
+	);
+
+	return qomaram_render_section_partial( 'template-parts/sections/org-intro', $atts );
+}
+
+add_shortcode( 'qomaram_martyrs_section', 'qomaram_martyrs_section_shortcode' );
+/**
+ * Shortcode for a martyrs showcase section (poster + descriptive text + category posts slider).
+ *
+ * @param array $atts Shortcode attributes.
+ * @return string
+ */
+function qomaram_martyrs_section_shortcode( $atts = array() ) {
+	static $instance_seq = 0;
+	$instance_seq++;
+
+	$atts = shortcode_atts(
+		array(
+			'instance_id'    => 'martyrs-' . $instance_seq,
+			'title_light'    => 'قطعه',
+			'title_bold'     => 'شهدا',
+			'category'       => 'ghate-shohada',
+			'posts_per_page' => '8',
+			'poster'         => 'https://qomaram.ir/wp-content/uploads/2024/12/2134968.jpg',
+			'poster_badge'   => '',
+			'text_title'     => '',
+			'text'           => '',
+			'more_label'     => 'مشاهده همه مطالب',
+			'more_url'       => '',
+			'fallback_image' => 'https://qomaram.ir/wp-content/uploads/2024/12/2134968.jpg',
+		),
+		$atts,
+		'qomaram_martyrs_section'
+	);
+
+	$atts['posts_per_page'] = max( 1, min( 12, absint( $atts['posts_per_page'] ) ) );
+
+	if ( '' === trim( $atts['more_url'] ) && '' !== trim( $atts['category'] ) ) {
+		$term = get_category_by_slug( sanitize_title( $atts['category'] ) );
+		if ( $term && ! is_wp_error( $term ) ) {
+			$term_link = get_category_link( $term->term_id );
+			if ( ! is_wp_error( $term_link ) ) {
+				$atts['more_url'] = $term_link;
+			}
+		}
+	}
+
+	return qomaram_render_section_partial( 'template-parts/sections/martyrs-showcase', $atts );
+}
+
+add_shortcode( 'qomaram_virtual_ziyarat', 'qomaram_virtual_ziyarat_shortcode' );
+/**
+ * Shortcode for the dedicated Virtual Pilgrimage "Coming Soon" blurred showcase.
+ *
+ * @param array $atts Shortcode attributes.
+ * @return string
+ */
+function qomaram_virtual_ziyarat_shortcode( $atts = array() ) {
+	$atts = shortcode_atts(
+		array(
+			'badge'      => 'به‌زودی',
+			'title'      => 'زیارت مجازی آرامستان بهشت معصومه (س)',
+			'text'       => 'سامانهٔ زیارت مجازی مزار مطهر شهدا، علما و درگذشتگان بهشت معصومه (س) با امکان مشاهدهٔ تصویری قطعات در حال آماده‌سازی است و به‌زودی در دسترس زائران گرامی قرار می‌گیرد.',
+			'image'      => 'https://qomaram.ir/wp-content/uploads/2024/12/2134968.jpg',
+			'cta_label'  => 'جستجوی درگذشتگان در قمیار',
+			'cta_url'    => 'https://my.qom.ir/service/dead',
+			'home_label' => 'بازگشت به صفحه اصلی',
+			'home_url'   => home_url( '/' ),
+		),
+		$atts,
+		'qomaram_virtual_ziyarat'
+	);
+
+	return qomaram_render_section_partial( 'template-parts/sections/virtual-ziyarat', $atts );
 }

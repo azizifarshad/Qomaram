@@ -1,0 +1,554 @@
+/* Qomaram custom homepage & virtual pilgrimage sections */
+
+.qomaram-section {
+	width: 100%;
+	max-width: 1300px;
+	margin: 0 auto;
+	direction: rtl;
+	box-sizing: border-box;
+}
+
+/* Shared section header matching Mega-Mag ar_advanced_heading + dashed divider */
+.qomaram-section-header {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	margin-bottom: 28px;
+}
+
+.qomaram-pill-heading {
+	margin: 0;
+	flex: 0 0 auto;
+	line-height: 1.4;
+}
+
+.qomaram-pill-heading__badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 18px 8px 22px;
+	background-color: rgba(1, 122, 92, 0.43);
+	border-radius: 0 50px 50px 0;
+	color: #212121;
+	font-size: 20px;
+}
+
+.qomaram-pill-heading__light {
+	font-family: 'Pinar-fonts-pack', 'Iranyekan', sans-serif;
+	font-weight: 400;
+	color: #212121;
+}
+
+.qomaram-pill-heading__bold {
+	font-family: 'Pinar-Bold', 'Pinar-fonts-pack', 'Iranyekan', sans-serif;
+	font-weight: 700;
+	color: #212121;
+}
+
+.qomaram-section-header__line {
+	flex: 1 1 auto;
+	height: 0;
+	border-top: 3px dashed #dcdcdc;
+}
+
+.qomaram-section-header__nav {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex: 0 0 auto;
+}
+
+.qomaram-nav-btn {
+	width: 36px;
+	height: 36px;
+	border-radius: 50%;
+	border: 1.5px solid #cfcfcf;
+	background: #ffffff;
+	color: #3a3a3a;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: all 0.2s ease;
+	padding: 0;
+}
+
+.qomaram-nav-btn:hover {
+	border-color: #017a5c;
+	background: #017a5c;
+	color: #ffffff;
+}
+
+/* Shared Buttons */
+.qomaram-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 11px 24px;
+	border-radius: 999px;
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+	transition: all 0.25s ease;
+	cursor: pointer;
+}
+
+.qomaram-btn--primary {
+	background-color: #017a5c;
+	color: #ffffff !important;
+	border: 1px solid #017a5c;
+}
+
+.qomaram-btn--primary:hover {
+	background-color: #015f47;
+	border-color: #015f47;
+}
+
+.qomaram-btn--ghost {
+	background-color: rgba(255, 255, 255, 0.16);
+	color: #ffffff !important;
+	border: 1px solid rgba(255, 255, 255, 0.55);
+	backdrop-filter: blur(6px);
+}
+
+.qomaram-btn--ghost:hover {
+	background-color: rgba(255, 255, 255, 0.28);
+}
+
+/* 1. Organization Introduction */
+.qomaram-org-intro__card {
+	display: grid;
+	grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+	gap: 28px;
+	align-items: center;
+	background: linear-gradient(135deg, #27303d 0%, #1d2530 100%);
+	border-radius: 26px;
+	padding: 32px;
+	color: #ffffff;
+	box-shadow: 0 18px 40px rgba(24, 33, 45, 0.12);
+}
+
+.qomaram-org-intro__eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	padding: 6px 14px;
+	border-radius: 999px;
+	background: rgba(1, 122, 92, 0.24);
+	border: 1px solid rgba(1, 122, 92, 0.5);
+	color: #e6f6f1;
+	font-size: 13px;
+	margin-bottom: 16px;
+}
+
+.qomaram-org-intro__emblem {
+	width: 24px;
+	height: 24px;
+	object-fit: contain;
+	background: #ffffff;
+	border-radius: 50%;
+	padding: 2px;
+}
+
+.qomaram-org-intro__text {
+	margin: 0 0 20px;
+	color: #eceff4;
+	font-size: 15px;
+	line-height: 2;
+	text-align: justify;
+}
+
+.qomaram-org-intro__highlights {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-bottom: 24px;
+}
+
+.qomaram-org-intro__chip {
+	padding: 7px 14px;
+	border-radius: 12px;
+	background: rgba(255, 255, 255, 0.08);
+	border: 1px solid rgba(255, 255, 255, 0.14);
+	color: #f3f6fa;
+	font-size: 13px;
+}
+
+.qomaram-org-intro__media {
+	position: relative;
+	border-radius: 20px;
+	overflow: hidden;
+	aspect-ratio: 16 / 10;
+	border: 2px solid rgba(255, 255, 255, 0.12);
+}
+
+.qomaram-org-intro__media img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+/* 2. Martyrs Showcase (قطعه شهدا & شهدای گمنام) */
+.qomaram-martyrs__grid {
+	display: grid;
+	grid-template-columns: minmax(290px, 0.92fr) minmax(0, 1.75fr);
+	gap: 24px;
+	align-items: stretch;
+}
+
+.qomaram-martyrs__aside {
+	background: #ffffff;
+	border: 1px solid #eaecef;
+	border-radius: 22px;
+	padding: 18px;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	box-shadow: 0 8px 24px rgba(17, 24, 39, 0.04);
+}
+
+.qomaram-martyrs__poster {
+	position: relative;
+	border-radius: 16px;
+	overflow: hidden;
+	aspect-ratio: 16 / 10;
+	background: #1f2937;
+}
+
+.qomaram-martyrs__poster img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.qomaram-martyrs__poster-badge {
+	position: absolute;
+	bottom: 12px;
+	right: 12px;
+	padding: 6px 14px;
+	border-radius: 999px;
+	background: rgba(1, 122, 92, 0.92);
+	color: #ffffff;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.qomaram-martyrs__text-box {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	flex: 1 1 auto;
+}
+
+.qomaram-martyrs__text-title {
+	margin: 0;
+	font-size: 17px;
+	color: #212121;
+	font-family: 'Pinar-Bold', 'Pinar-fonts-pack', 'Iranyekan', sans-serif;
+}
+
+.qomaram-martyrs__text {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.9;
+	color: #4b5563;
+	text-align: justify;
+}
+
+.qomaram-martyrs__more-link {
+	margin-top: auto;
+	align-self: flex-start;
+	color: #017a5c;
+	font-size: 13px;
+	font-weight: 700;
+	text-decoration: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.qomaram-martyrs__more-link:hover {
+	text-decoration: underline;
+}
+
+.qomaram-martyrs__slider-col {
+	min-width: 0;
+	display: flex;
+}
+
+.qomaram-martyrs-swiper {
+	width: 100%;
+	overflow: hidden;
+	padding: 4px 2px 10px;
+}
+
+.qomaram-martyrs-swiper .swiper-wrapper {
+	display: flex;
+	box-sizing: content-box;
+	transition-property: transform;
+}
+
+.qomaram-martyrs-swiper .swiper-slide {
+	flex-shrink: 0;
+}
+
+.qomaram-post-card {
+	background: #ffffff;
+	border: 1px solid #eaecef;
+	border-radius: 20px;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	height: auto;
+	box-shadow: 0 8px 22px rgba(17, 24, 39, 0.04);
+	transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.qomaram-post-card:hover {
+	transform: translateY(-4px);
+	box-shadow: 0 14px 30px rgba(1, 122, 92, 0.1);
+}
+
+.qomaram-post-card__thumb {
+	display: block;
+	aspect-ratio: 16 / 10;
+	overflow: hidden;
+	background: #f3f4f6;
+}
+
+.qomaram-post-card__thumb img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	filter: grayscale(20%);
+	transition: filter 0.25s ease, transform 0.35s ease;
+}
+
+.qomaram-post-card:hover .qomaram-post-card__thumb img {
+	filter: grayscale(0%);
+	transform: scale(1.03);
+}
+
+.qomaram-post-card__body {
+	padding: 18px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	flex: 1 1 auto;
+}
+
+.qomaram-post-card__title {
+	margin: 0;
+	font-size: 16px;
+	line-height: 1.5;
+}
+
+.qomaram-post-card__title a {
+	color: #1f2937;
+	text-decoration: none;
+}
+
+.qomaram-post-card__title a:hover {
+	color: #017a5c;
+}
+
+.qomaram-post-card__excerpt {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.85;
+	color: #5b6472;
+}
+
+.qomaram-post-card__meta {
+	margin-top: auto;
+	padding-top: 10px;
+	border-top: 1px solid #f0f2f5;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: 12px;
+	color: #6b7280;
+}
+
+.qomaram-post-card__readmore {
+	color: #017a5c;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.qomaram-martyrs__empty {
+	width: 100%;
+	min-height: 280px;
+	border-radius: 22px;
+	border: 1.5px dashed #cbd5e1;
+	background: #f8fafc;
+	padding: 32px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	gap: 10px;
+}
+
+.qomaram-martyrs__empty-icon {
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	background: rgba(1, 122, 92, 0.12);
+	color: #017a5c;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 20px;
+}
+
+.qomaram-martyrs__empty-title {
+	margin: 0;
+	font-size: 17px;
+	color: #1f2937;
+}
+
+.qomaram-martyrs__empty-desc {
+	margin: 0;
+	max-width: 480px;
+	font-size: 14px;
+	line-height: 1.8;
+	color: #64748b;
+}
+
+/* 3. Virtual Pilgrimage Coming Soon (/زیارت-مجازی/) */
+.qomaram-virtual-ziyarat {
+	padding: 30px 0 60px;
+}
+
+.qomaram-virtual-ziyarat__stage {
+	position: relative;
+	min-height: 460px;
+	border-radius: 26px;
+	overflow: hidden;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 36px 24px;
+	background: #1f2937;
+	box-shadow: 0 18px 42px rgba(17, 24, 39, 0.16);
+}
+
+.qomaram-virtual-ziyarat__bg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	filter: blur(2px);
+	transform: scale(1.03);
+	z-index: 1;
+}
+
+.qomaram-virtual-ziyarat__veil {
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(135deg, rgba(16, 24, 34, 0.42), rgba(1, 122, 92, 0.28));
+	backdrop-filter: blur(3px);
+	-webkit-backdrop-filter: blur(3px);
+	z-index: 2;
+}
+
+.qomaram-virtual-ziyarat__overlay {
+	position: relative;
+	z-index: 3;
+	max-width: 660px;
+	width: 100%;
+	text-align: center;
+	padding: 34px 28px;
+	border-radius: 22px;
+	background: rgba(18, 25, 34, 0.45);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+	border: 1px solid rgba(255, 255, 255, 0.28);
+	color: #ffffff;
+}
+
+.qomaram-virtual-ziyarat__badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 7px 18px;
+	border-radius: 999px;
+	background: #017a5c;
+	color: #ffffff;
+	font-size: 14px;
+	font-weight: 700;
+	margin-bottom: 18px;
+	box-shadow: 0 6px 18px rgba(1, 122, 92, 0.35);
+}
+
+.qomaram-virtual-ziyarat__dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #a7f3d0;
+}
+
+.qomaram-virtual-ziyarat__title {
+	margin: 0 0 14px;
+	color: #ffffff !important;
+	font-size: 26px;
+	line-height: 1.5;
+	font-family: 'Pinar-Bold', 'Pinar-fonts-pack', 'Iranyekan', sans-serif;
+}
+
+.qomaram-virtual-ziyarat__text {
+	margin: 0 0 24px;
+	color: #f1f5f9 !important;
+	font-size: 15px;
+	line-height: 1.95;
+}
+
+.qomaram-virtual-ziyarat__actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 12px;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1024px) {
+	.qomaram-org-intro__card {
+		grid-template-columns: 1fr;
+		padding: 24px;
+	}
+
+	.qomaram-martyrs__grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 640px) {
+	.qomaram-pill-heading__badge {
+		font-size: 17px;
+		padding: 7px 14px 7px 18px;
+	}
+
+	.qomaram-org-intro__card {
+		padding: 20px 18px;
+		border-radius: 20px;
+	}
+
+	.qomaram-virtual-ziyarat__stage {
+		min-height: 380px;
+		padding: 22px 14px;
+	}
+
+	.qomaram-virtual-ziyarat__overlay {
+		padding: 24px 18px;
+	}
+
+	.qomaram-virtual-ziyarat__title {
+		font-size: 21px;
+	}
+}
