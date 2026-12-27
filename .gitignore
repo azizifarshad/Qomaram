@@ -1,0 +1,57 @@
+# Secrets, environment, backups & logs
+wp-config.php
+wp-config-local.php
+.env
+.env.*
+*.sql
+*.sql.gz
+*.zip
+*.tar.gz
+error_log
+*.log
+
+# WordPress core & runtime directories (managed directly on server)
+/index.php
+/license.txt
+/readme.html
+/wp-activate.php
+/wp-blog-header.php
+/wp-comments-post.php
+/wp-config-sample.php
+/wp-cron.php
+/wp-links-opml.php
+/wp-load.php
+/wp-login.php
+/wp-mail.php
+/wp-settings.php
+/wp-signup.php
+/wp-trackback.php
+/xmlrpc.php
+/wp-admin/
+/wp-includes/
+/wp-content/index.php
+/wp-content/advanced-cache.php
+/wp-content/object-cache.php
+/wp-content/uploads/
+/wp-content/languages/
+/wp-content/upgrade/
+/wp-content/upgrade-temp-backup/
+/wp-content/backups-dup-lite/
+/wp-content/cache/
+/wp-content/plugins/
+
+# Commercial / default parent themes (kept locally only as reference)
+/wp-content/themes/index.php
+/wp-content/themes/mega-mag/
+/wp-content/themes/ipsum/
+/wp-content/themes/twentytwentyfive/
+
+# Runtime-generated CSS in child theme
+/wp-content/themes/mega-mag-child/assets/css/user-style.css
+/wp-content/themes/mega-mag-child/admin/assets/css/custom-admin-style.css
+/wp-content/themes/mega-mag-child/elementor/assets/css/admin/custom-elementor-style.css
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
