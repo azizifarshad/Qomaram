@@ -23,4 +23,4 @@
   - `/انواع-قطعات/` links cleanly to `/انواع-قطعات/قطعه-شهدا/`.
   - All 5 search filters (`name`, `father`, `plot`, `row`, `grave`) return accurate results and reset cleanly.
   - `/انواع-قطعات/قطعه-شهدا/` and single martyr page show Grave Photo, Info/Biography, and blurred `به‌زودی` map while strictly omitting the Homepage Image and Homepage Text.
-- [ ] 4.2 After user review and approval, commit and push all changes (`redesign-homepage-sections` + `martyrs-plot-directory`) to `origin/main` and synchronize cPanel Git™ Version Control (`Update from Remote` + `Deploy HEAD Commit`), confirming `HEAD` SHA matches across local, GitHub, and server.
+- [x] 4.2 After user review and approval, commit and push all changes (`redesign-homepage-sections` + `martyrs-plot-directory`) to `origin/main` and synchronize cPanel Git™ Version Control (`Update from Remote` + `Deploy HEAD Commit`), confirming `HEAD` SHA matches across local, GitHub, and server.
