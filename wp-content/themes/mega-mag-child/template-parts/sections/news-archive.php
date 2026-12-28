@@ -60,51 +60,9 @@ $news_query  = qomaram_query_news_archive( $search_term, $paged, 9 );
 			<?php
 			while ( $news_query->have_posts() ) :
 				$news_query->the_post();
-				$item = qomaram_get_news_item_data( get_the_ID() );
-				?>
-				<article class="qomaram-post-card qomaram-post-card--color qomaram-news-card">
-					<a
-						class="qomaram-post-card__thumb qomaram-news-card__thumb"
-						href="<?php echo esc_url( $item['card_href'] ); ?>"
-						<?php echo $item['card_external'] ? 'target="_blank" rel="noopener noreferrer"' : ''; ?>
-					>
-						<img src="<?php echo esc_url( $item['thumb_url'] ); ?>" alt="<?php echo esc_attr( $item['title'] ); ?>" loading="lazy" />
-						<?php if ( '' !== $item['source_name'] ) : ?>
-							<span class="qomaram-news-card__source-badge"><?php echo esc_html( $item['source_name'] ); ?></span>
-						<?php endif; ?>
-					</a>
-
-					<div class="qomaram-post-card__body">
-						<div class="qomaram-news-card__date-row">
-							<span class="qomaram-post-card__date"><?php echo esc_html( $item['date'] ); ?></span>
-						</div>
-
-						<h3 class="qomaram-post-card__title">
-							<a
-								href="<?php echo esc_url( $item['card_href'] ); ?>"
-								<?php echo $item['card_external'] ? 'target="_blank" rel="noopener noreferrer"' : ''; ?>
-							>
-								<?php echo esc_html( $item['title'] ); ?>
-							</a>
-						</h3>
-
-						<?php if ( '' !== $item['excerpt'] ) : ?>
-							<p class="qomaram-post-card__excerpt qomaram-news-card__excerpt"><?php echo esc_html( $item['excerpt'] ); ?></p>
-						<?php endif; ?>
-
-						<div class="qomaram-news-archive__actions">
-							<a class="qomaram-btn qomaram-btn--primary" href="<?php echo esc_url( $item['permalink'] ); ?>">
-								مشاهده متن کامل
-							</a>
-							<?php if ( '' !== $item['source_url'] ) : ?>
-								<a class="qomaram-btn qomaram-btn--outline" href="<?php echo esc_url( $item['source_url'] ); ?>" target="_blank" rel="noopener noreferrer">
-									لینک منبع ↗
-								</a>
-							<?php endif; ?>
-						</div>
-					</div>
-				</article>
-			<?php endwhile; ?>
+				qomaram_render_news_archive_card( qomaram_get_news_item_data( get_the_ID() ) );
+			endwhile;
+			?>
 		</div>
 
 		<?php

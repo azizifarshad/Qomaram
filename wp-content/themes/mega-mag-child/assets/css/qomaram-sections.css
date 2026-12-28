@@ -8,6 +8,19 @@
 	box-sizing: border-box;
 }
 
+/* Override parent Mega-Mag global `a { white-space: nowrap }` inside custom Qomaram cards & sections */
+.qomaram-section a {
+	white-space: normal;
+}
+
+.qomaram-section a.qomaram-btn,
+.qomaram-section a.qomaram-hero__all-link,
+.qomaram-section a.qomaram-hero-card__link,
+.qomaram-section a.qomaram-post-card__readmore,
+.qomaram-section a.qomaram-news-card__source-link {
+	white-space: nowrap;
+}
+
 /* Shared section header matching Mega-Mag ar_advanced_heading + dashed divider */
 .qomaram-section-header {
 	display: flex;
@@ -1255,6 +1268,44 @@
 	font-size: 13px;
 }
 
+.qomaram-news-single__meta-chip a {
+	color: #017a5c;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.qomaram-news-single__meta-chip a:hover {
+	text-decoration: underline;
+}
+
+.qomaram-news-single__tags {
+	margin-top: 16px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.qomaram-news-single__tags-label {
+	font-size: 13px;
+	font-weight: 700;
+	color: #475569;
+}
+
+.qomaram-news-single__tag-pill {
+	padding: 4px 12px;
+	border-radius: 999px;
+	background: #f1f5f9;
+	color: #334155;
+	font-size: 12px;
+	text-decoration: none;
+}
+
+.qomaram-news-single__tag-pill:hover {
+	background: rgba(1, 122, 92, 0.14);
+	color: #017a5c;
+}
+
 .qomaram-news-single__lead {
 	margin: 0;
 	font-size: 15px;
@@ -1390,11 +1441,24 @@ body .elementor-8411 .elementor-element.elementor-element-3d143f7 .theme-advance
 	content: none !important;
 }
 
-body .elementor-8411 .elementor-element.elementor-element-3d143f7 .theme-advanced-heading-two,
+body .elementor-8411 .elementor-element.elementor-element-3d143f7 .theme-advanced-heading-two {
+	margin: 0 !important;
+	padding: 0 !important;
+	line-height: 1.4;
+	color: #212121 !important;
+	font-family: 'Pinar-fonts-pack', 'Iranyekan', sans-serif !important;
+	font-size: 20px !important;
+	font-weight: 400 !important;
+}
+
 body .elementor-8411 .elementor-element.elementor-element-3d143f7 .theme-advanced-heading-three {
 	margin: 0 !important;
 	padding: 0 !important;
 	line-height: 1.4;
+	color: #212121 !important;
+	font-family: 'Pinar-Bold', 'Pinar-fonts-pack', 'Iranyekan', sans-serif !important;
+	font-size: 20px !important;
+	font-weight: 700 !important;
 }
 
 body .elementor-8411 .elementor-element.elementor-element-ad0fb4b {
@@ -1547,5 +1611,428 @@ body .elementor-8411 .elementor-element.elementor-element-8fe9e40 .elementor-wid
 	body .elementor-8411 .elementor-element.elementor-element-8fe9e40 .elementor-widget-image a::after {
 		transition: none !important;
 		transform: none !important;
+	}
+}
+
+/* 7. Term Archive Spacing & Modern Redesigned Homepage Hero */
+.qomaram-term-archive {
+	padding: 12px 20px 70px;
+}
+
+.qomaram-hero__shell {
+	position: relative;
+	border-radius: 28px;
+	overflow: hidden;
+	padding: 36px;
+	background:
+		radial-gradient(circle at 12% 18%, rgba(1, 122, 92, 0.28) 0%, transparent 46%),
+		radial-gradient(circle at 88% 82%, rgba(16, 185, 129, 0.16) 0%, transparent 44%),
+		linear-gradient(135deg, #1b2430 0%, #24303e 54%, #152b29 100%);
+	border: 1px solid rgba(255, 255, 255, 0.1);
+	box-shadow: 0 22px 48px rgba(15, 23, 42, 0.16);
+	color: #ffffff;
+}
+
+.qomaram-hero__shell::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+	background-size: 22px 22px;
+	opacity: 0.45;
+	pointer-events: none;
+}
+
+.qomaram-hero__bg-orb {
+	position: absolute;
+	border-radius: 50%;
+	pointer-events: none;
+	filter: blur(44px);
+}
+
+.qomaram-hero__bg-orb--one {
+	top: -70px;
+	right: -50px;
+	width: 240px;
+	height: 240px;
+	background: rgba(1, 122, 92, 0.34);
+}
+
+.qomaram-hero__bg-orb--two {
+	bottom: -80px;
+	left: -40px;
+	width: 260px;
+	height: 260px;
+	background: rgba(5, 150, 105, 0.22);
+}
+
+.qomaram-hero__grid {
+	position: relative;
+	z-index: 2;
+	display: grid;
+	grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.05fr);
+	gap: 32px;
+	align-items: center;
+}
+
+.qomaram-hero__editorial {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: center;
+	gap: 14px;
+}
+
+.qomaram-hero__badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 9px;
+	padding: 7px 15px;
+	border-radius: 999px;
+	background: rgba(1, 122, 92, 0.26);
+	border: 1px solid rgba(52, 211, 153, 0.4);
+	color: #e6f6f1;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.qomaram-hero__badge-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #34d399;
+	box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.18);
+}
+
+.qomaram-hero__hadith-title {
+	margin: 4px 0 0;
+	color: #ffffff !important;
+	font-size: 30px;
+	line-height: 1.4;
+	font-family: 'Pinar-Bold', 'Pinar-fonts-pack', 'Iranyekan', sans-serif;
+}
+
+.qomaram-hero__hadith-ar {
+	margin: 0;
+	color: #a7f3d0;
+	font-size: 23px;
+	line-height: 1.7;
+	font-weight: 700;
+	font-family: 'Pinar-Bold', 'Pinar-fonts-pack', 'Iranyekan', sans-serif;
+}
+
+.qomaram-hero__hadith-fa {
+	margin: 0 0 8px;
+	color: #e2e8f0;
+	font-size: 16px;
+	line-height: 1.95;
+	max-width: 540px;
+}
+
+.qomaram-hero__cta-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.qomaram-hero__news-panel {
+	background: rgba(255, 255, 255, 0.08);
+	backdrop-filter: blur(12px);
+	-webkit-backdrop-filter: blur(12px);
+	border: 1px solid rgba(255, 255, 255, 0.16);
+	border-radius: 24px;
+	padding: 18px;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	min-width: 0;
+}
+
+.qomaram-hero__panel-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.qomaram-hero__panel-title-wrap {
+	display: inline-flex;
+	align-items: center;
+	gap: 9px;
+}
+
+.qomaram-hero__live-dot {
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	background: #34d399;
+	box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.22);
+}
+
+.qomaram-hero__panel-title {
+	margin: 0;
+	color: #ffffff !important;
+	font-size: 16px;
+	font-family: 'Pinar-Bold', 'Pinar-fonts-pack', 'Iranyekan', sans-serif;
+}
+
+.qomaram-hero__panel-controls {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.qomaram-hero__nav-btn {
+	width: 32px;
+	height: 32px;
+	background: rgba(255, 255, 255, 0.14);
+	border-color: rgba(255, 255, 255, 0.25);
+	color: #ffffff;
+}
+
+.qomaram-hero__nav-btn:hover {
+	background: #017a5c;
+	border-color: #017a5c;
+}
+
+.qomaram-hero-swiper {
+	width: 100%;
+	overflow: hidden;
+}
+
+.qomaram-hero-swiper .swiper-wrapper {
+	display: flex;
+	box-sizing: content-box;
+	transition-property: transform;
+}
+
+.qomaram-hero-swiper .swiper-slide {
+	flex-shrink: 0;
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.qomaram-hero-card {
+	background: #ffffff;
+	border-radius: 20px;
+	overflow: hidden;
+	display: grid;
+	grid-template-columns: 175px minmax(0, 1fr);
+	min-height: 196px;
+	width: 100%;
+	box-sizing: border-box;
+	box-shadow: 0 14px 30px rgba(8, 12, 18, 0.24);
+}
+
+.qomaram-hero-card__media {
+	position: relative;
+	display: block;
+	overflow: hidden;
+	background: #0f172a;
+}
+
+.qomaram-hero-card__media img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	transition: transform 0.35s ease;
+}
+
+.qomaram-hero-card:hover .qomaram-hero-card__media img {
+	transform: scale(1.04);
+}
+
+.qomaram-hero-card__source {
+	position: absolute;
+	bottom: 10px;
+	right: 10px;
+	padding: 3px 10px;
+	border-radius: 999px;
+	background: rgba(15, 23, 42, 0.8);
+	color: #ffffff;
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.qomaram-hero-card__body {
+	padding: 16px 18px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+
+.qomaram-hero-card__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	font-size: 11.5px;
+	color: #64748b;
+}
+
+.qomaram-hero-card__views {
+	padding: 2px 9px;
+	border-radius: 999px;
+	background: #f1f5f9;
+	color: #334155;
+	font-weight: 600;
+}
+
+.qomaram-hero-card__title {
+	margin: 0;
+	font-size: 16px;
+	line-height: 1.5;
+	font-family: 'Pinar-Bold', 'Pinar-fonts-pack', 'Iranyekan', sans-serif;
+	overflow-wrap: anywhere;
+	word-break: break-word;
+}
+
+.qomaram-hero-card__title a {
+	color: #0f172a;
+	text-decoration: none;
+	white-space: normal;
+	display: block;
+}
+
+.qomaram-hero-card__title a:hover {
+	color: #017a5c;
+}
+
+.qomaram-hero-card__excerpt {
+	margin: 0;
+	font-size: 12.5px;
+	line-height: 1.8;
+	color: #475569;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.qomaram-hero-card__footer {
+	margin-top: auto;
+	padding-top: 8px;
+	border-top: 1px solid #f1f5f9;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.qomaram-hero-card__link {
+	color: #017a5c;
+	font-size: 13px;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.qomaram-hero-card__link:hover {
+	text-decoration: underline;
+}
+
+.qomaram-hero__panel-foot {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+}
+
+.qomaram-hero__dots {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.qomaram-hero__dots .swiper-pagination-bullet {
+	width: 8px;
+	height: 8px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.35);
+	opacity: 1;
+	transition: all 0.25s ease;
+	cursor: pointer;
+}
+
+.qomaram-hero__dots .swiper-pagination-bullet-active {
+	width: 22px;
+	background: #34d399;
+}
+
+.qomaram-hero__all-link {
+	color: #a7f3d0;
+	font-size: 12.5px;
+	font-weight: 700;
+	text-decoration: none;
+	white-space: nowrap;
+	flex: 0 0 auto;
+}
+
+.qomaram-hero__all-link:hover {
+	color: #ffffff;
+	text-decoration: underline;
+}
+
+.qomaram-hero__empty {
+	background: rgba(255, 255, 255, 0.08);
+	border-radius: 16px;
+	padding: 20px;
+	text-align: center;
+	color: #e2e8f0;
+	font-size: 14px;
+}
+
+@media (max-width: 1024px) {
+	.qomaram-hero__shell {
+		padding: 26px 22px;
+	}
+
+	.qomaram-hero__grid {
+		grid-template-columns: 1fr;
+		gap: 24px;
+	}
+}
+
+@media (max-width: 767px) {
+	.qomaram-term-archive {
+		padding: 12px 14px 50px;
+	}
+
+	.qomaram-hero__shell {
+		padding: 20px 16px;
+		border-radius: 22px;
+	}
+
+	.qomaram-hero__hadith-title {
+		font-size: 22px;
+	}
+
+	.qomaram-hero__hadith-ar {
+		font-size: 19px;
+	}
+
+	.qomaram-hero__hadith-fa {
+		font-size: 14.5px;
+	}
+
+	.qomaram-hero__news-panel {
+		padding: 14px;
+		border-radius: 20px;
+	}
+
+	.qomaram-hero-card {
+		grid-template-columns: minmax(0, 1fr);
+		min-height: 0;
+		width: 100%;
+	}
+
+	.qomaram-hero-card__media {
+		aspect-ratio: 16 / 9;
+	}
+
+	.qomaram-hero-card__body {
+		padding: 14px;
 	}
 }

@@ -48,6 +48,23 @@ $archive_url = function_exists( 'qomaram_get_news_archive_url' ) ? qomaram_get_n
 									<?php echo esc_html( $item['source_name'] ); ?>
 								</span>
 							<?php endif; ?>
+							<span class="qomaram-news-single__meta-chip">
+								<strong>بازدید:</strong>
+								<?php echo esc_html( (string) $item['views'] ); ?>
+							</span>
+							<?php
+							$categories = get_the_category();
+							if ( ! empty( $categories ) ) :
+								$cat_links = array();
+								foreach ( $categories as $cat ) {
+									$cat_links[] = '<a href="' . esc_url( get_category_link( $cat->term_id ) ) . '">' . esc_html( $cat->name ) . '</a>';
+								}
+								?>
+								<span class="qomaram-news-single__meta-chip">
+									<strong>دسته:</strong>
+									<?php echo wp_kses_post( implode( '، ', $cat_links ) ); ?>
+								</span>
+							<?php endif; ?>
 						</div>
 
 						<?php if ( '' !== $item['excerpt'] ) : ?>
@@ -90,6 +107,19 @@ $archive_url = function_exists( 'qomaram_get_news_archive_url' ) ? qomaram_get_n
 						}
 						?>
 					</div>
+					<?php
+					$tags = get_the_tags();
+					if ( ! empty( $tags ) && ! is_wp_error( $tags ) ) :
+						?>
+						<div class="qomaram-news-single__tags" aria-label="برچسب‌ها">
+							<span class="qomaram-news-single__tags-label">برچسب‌ها:</span>
+							<?php foreach ( $tags as $tag ) : ?>
+								<a class="qomaram-news-single__tag-pill" href="<?php echo esc_url( get_tag_link( $tag->term_id ) ); ?>">
+									#<?php echo esc_html( $tag->name ); ?>
+								</a>
+							<?php endforeach; ?>
+						</div>
+					<?php endif; ?>
 				</section>
 
 				<?php if ( '' !== $item['source_url'] ) : ?>

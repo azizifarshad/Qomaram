@@ -1,17 +1,28 @@
 (function () {
 	'use strict';
 
-	function initQomaramSliders() {
-		var sliders = document.querySelectorAll('.qomaram-martyrs-swiper');
-		if (!sliders.length) {
+	function mountQomaramSwiper(sliderEl, config) {
+		if (!sliderEl || sliderEl.dataset.qomaramInitialized === '1') {
 			return;
 		}
+		if (typeof window.Swiper === 'function') {
+			new window.Swiper(sliderEl, config);
+			sliderEl.dataset.qomaramInitialized = '1';
+		} else if (
+			window.elementorFrontend &&
+			window.elementorFrontend.utils &&
+			window.elementorFrontend.utils.swiper
+		) {
+			var AsyncSwiper = window.elementorFrontend.utils.swiper;
+			new AsyncSwiper(sliderEl, config).then(function () {
+				sliderEl.dataset.qomaramInitialized = '1';
+			});
+		}
+	}
 
+	function initQomaramSliders() {
+		var sliders = document.querySelectorAll('.qomaram-martyrs-swiper');
 		sliders.forEach(function (sliderEl) {
-			if (sliderEl.dataset.qomaramInitialized === '1') {
-				return;
-			}
-
 			var prevSelector = sliderEl.getAttribute('data-prev');
 			var nextSelector = sliderEl.getAttribute('data-next');
 			var desktopCols = parseInt(sliderEl.getAttribute('data-desktop-cols') || '2', 10);
@@ -22,7 +33,7 @@
 			if (!tabletCols || tabletCols < 1) {
 				tabletCols = 2;
 			}
-			var config = {
+			mountQomaramSwiper(sliderEl, {
 				slidesPerView: 1,
 				spaceBetween: 16,
 				watchOverflow: true,
@@ -42,21 +53,34 @@
 						spaceBetween: 20
 					}
 				}
-			};
+			});
+		});
 
-			if (typeof window.Swiper === 'function') {
-				new window.Swiper(sliderEl, config);
-				sliderEl.dataset.qomaramInitialized = '1';
-			} else if (
-				window.elementorFrontend &&
-				window.elementorFrontend.utils &&
-				window.elementorFrontend.utils.swiper
-			) {
-				var AsyncSwiper = window.elementorFrontend.utils.swiper;
-				new AsyncSwiper(sliderEl, config).then(function () {
-					sliderEl.dataset.qomaramInitialized = '1';
-				});
-			}
+		var heroSliders = document.querySelectorAll('.qomaram-hero-swiper');
+		heroSliders.forEach(function (heroEl) {
+			var prevSel = heroEl.getAttribute('data-prev');
+			var nextSel = heroEl.getAttribute('data-next');
+			var pagSel = heroEl.getAttribute('data-pagination');
+			mountQomaramSwiper(heroEl, {
+				slidesPerView: 1,
+				spaceBetween: 16,
+				watchOverflow: true,
+				observer: true,
+				observeParents: true,
+				autoplay: {
+					delay: 5500,
+					disableOnInteraction: true,
+					pauseOnMouseEnter: true
+				},
+				navigation: {
+					prevEl: prevSel || undefined,
+					nextEl: nextSel || undefined
+				},
+				pagination: pagSel ? {
+					el: pagSel,
+					clickable: true
+				} : undefined
+			});
 		});
 	}
 

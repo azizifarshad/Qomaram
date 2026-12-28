@@ -1,11 +1,11 @@
 <?php
 /**
- * Custom Latest News (آخرین مطالب) CPT, Meta Box, and Query Helpers.
+ * Custom Latest News (آخرین مطالب) CPT, Meta Boxes, Built-in SEO & Scoring, Views,
+ * Taxonomies, and Retirement of Core WordPress Posts (`نوشته‌ها`).
  *
- * Mirrors the WP Admin workflow of قطعه شهدا and شهدای گمنام, providing dedicated
- * controls for news photo, title, short card excerpt, full news text, source URL,
- * source name, and click behavior (internal single news page + source button vs
- * direct source redirect).
+ * Replaces core `post` completely across Homepage Hero (`6539`), Homepage Latest News,
+ * `/blog/` Archive, Category/Tag/Search/RSS Archives, and WP Admin while preserving
+ * SEO capabilities, view tracking (`post_views`), and Mega-Mag layout features.
  *
  * @package mega-mag-child
  */
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'QOMARAM_NEWS_CPT', 'qomaram_news' );
-define( 'QOMARAM_NEWS_REWRITE_VER', '1' );
+define( 'QOMARAM_NEWS_REWRITE_VER', '2' );
 define( 'QOMARAM_DEFAULT_NEWS_IMAGE', 'https://qomaram.ir/wp-content/uploads/2024/12/2134968.jpg' );
 
 add_filter(
@@ -28,46 +28,49 @@ add_filter(
 
 add_action( 'init', 'qomaram_register_news_post_type' );
 /**
- * Register the Latest News (آخرین مطالب) custom post type.
+ * Register the Latest News (آخرین مطالب) CPT with full core-post SEO & taxonomy parity.
  */
 function qomaram_register_news_post_type() {
 	$labels = array(
 		'name'                  => 'آخرین مطالب',
-		'singular_name'         => 'خبر / مطلب',
+		'singular_name'         => 'مطلب / خبر',
 		'menu_name'             => 'آخرین مطالب',
 		'name_admin_bar'        => 'مطلب جدید',
-		'add_new'               => 'افزودن خبر جدید',
+		'add_new'               => 'افزودن مطلب جدید',
 		'add_new_item'          => 'افزودن خبر / مطلب جدید',
-		'new_item'              => 'خبر جدید',
-		'edit_item'             => 'ویرایش خبر / مطلب',
-		'view_item'             => 'مشاهده صفحه خبر',
-		'all_items'             => 'همه مطالب و اخبار',
+		'new_item'              => 'مطلب جدید',
+		'edit_item'             => 'ویرایش مطلب / خبر',
+		'view_item'             => 'مشاهده صفحه مطلب',
+		'all_items'             => 'همه مطالب',
 		'search_items'          => 'جستجوی مطالب',
 		'not_found'             => 'مطلبی یافت نشد.',
 		'not_found_in_trash'    => 'موردی در زباله‌دان وجود ندارد.',
-		'featured_image'        => 'تصویر شاخص (اختیاری)',
+		'featured_image'        => 'تصویر شاخص (هماهنگ با تصویر خبر)',
 		'set_featured_image'    => 'انتخاب تصویر شاخص',
 		'remove_featured_image' => 'حذف تصویر شاخص',
 	);
 
 	$args = array(
-		'labels'             => $labels,
-		'public'             => true,
-		'publicly_queryable' => true,
-		'show_ui'            => true,
-		'show_in_menu'       => true,
-		'show_in_rest'       => true,
-		'query_var'          => true,
-		'rewrite'            => array(
+		'labels'              => $labels,
+		'public'              => true,
+		'publicly_queryable'  => true,
+		'exclude_from_search' => false,
+		'show_ui'             => true,
+		'show_in_menu'        => true,
+		'show_in_nav_menus'   => true,
+		'show_in_rest'        => true,
+		'query_var'           => true,
+		'rewrite'             => array(
 			'slug'       => 'news',
 			'with_front' => false,
 		),
-		'capability_type'    => 'post',
-		'has_archive'        => false,
-		'hierarchical'       => false,
-		'menu_position'      => 8,
-		'menu_icon'          => 'dashicons-megaphone',
-		'supports'           => array( 'title', 'editor', 'thumbnail', 'revisions' ),
+		'capability_type'     => 'post',
+		'has_archive'         => false,
+		'hierarchical'        => false,
+		'menu_position'       => 8,
+		'menu_icon'           => 'dashicons-megaphone',
+		'taxonomies'          => array( 'category', 'post_tag' ),
+		'supports'            => array( 'title', 'editor', 'author', 'thumbnail', 'excerpt', 'comments', 'revisions', 'custom-fields' ),
 	);
 
 	register_post_type( QOMARAM_NEWS_CPT, $args );
@@ -93,18 +96,148 @@ function qomaram_news_title_placeholder( $title, $post ) {
 	return $title;
 }
 
+add_action( 'admin_menu', 'qomaram_hide_default_wp_posts_menu', 999 );
+/**
+ * Remove the legacy core Posts (`نوشته‌ها`) top-level menu from WP Admin.
+ */
+function qomaram_hide_default_wp_posts_menu() {
+	remove_menu_page( 'edit.php' );
+}
+
+add_action( 'admin_bar_menu', 'qomaram_hide_default_wp_posts_admin_bar', 999 );
+/**
+ * Remove "+ New -> Post" from the WP Admin Bar.
+ *
+ * @param WP_Admin_Bar $wp_admin_bar Admin bar instance.
+ */
+function qomaram_hide_default_wp_posts_admin_bar( $wp_admin_bar ) {
+	if ( is_object( $wp_admin_bar ) ) {
+		$wp_admin_bar->remove_node( 'new-post' );
+	}
+}
+
+add_action( 'wp_dashboard_setup', 'qomaram_clean_dashboard_posts_widgets' );
+/**
+ * Remove Quick Draft widget that creates legacy `post` drafts.
+ */
+function qomaram_clean_dashboard_posts_widgets() {
+	remove_meta_box( 'dashboard_quick_press', 'dashboard', 'side' );
+}
+
+add_filter( 'dashboard_glance_items', 'qomaram_add_news_to_dashboard_glance' );
+/**
+ * Display Latest News (`آخرین مطالب`) count inside WP Dashboard "At a Glance".
+ *
+ * @param array $items Existing glance items.
+ * @return array
+ */
+function qomaram_add_news_to_dashboard_glance( $items ) {
+	if ( post_type_exists( QOMARAM_NEWS_CPT ) ) {
+		$counts = wp_count_posts( QOMARAM_NEWS_CPT );
+		$num    = isset( $counts->publish ) ? absint( $counts->publish ) : 0;
+		$label  = sprintf( '%s مطلب منتشرشده', number_format_i18n( $num ) );
+		if ( current_user_can( 'edit_posts' ) ) {
+			$items[] = sprintf( '<a class="qomaram-glance-news" href="%s">%s</a>', esc_url( admin_url( 'edit.php?post_type=' . QOMARAM_NEWS_CPT ) ), esc_html( $label ) );
+		} else {
+			$items[] = esc_html( $label );
+		}
+	}
+	return $items;
+}
+
+add_action( 'admin_init', 'qomaram_redirect_legacy_posts_screens' );
+/**
+ * Redirect direct visits to legacy Posts screens (`edit.php` / `post-new.php`) to Latest News.
+ */
+function qomaram_redirect_legacy_posts_screens() {
+	if ( wp_doing_ajax() || wp_doing_cron() ) {
+		return;
+	}
+	global $pagenow;
+	$requested_type = isset( $_GET['post_type'] ) ? sanitize_key( (string) wp_unslash( $_GET['post_type'] ) ) : '';
+	if ( 'edit.php' === $pagenow && ( '' === $requested_type || 'post' === $requested_type ) ) {
+		wp_safe_redirect( admin_url( 'edit.php?post_type=' . QOMARAM_NEWS_CPT ) );
+		exit;
+	}
+	if ( 'post-new.php' === $pagenow && ( '' === $requested_type || 'post' === $requested_type ) ) {
+		wp_safe_redirect( admin_url( 'post-new.php?post_type=' . QOMARAM_NEWS_CPT ) );
+		exit;
+	}
+}
+
+add_action( 'pre_get_posts', 'qomaram_include_news_in_wp_archives', 105 );
+/**
+ * Include Latest News (`qomaram_news`) in Category, Tag, Search, Date, Author, and RSS feeds.
+ *
+ * @param WP_Query $query Main WP_Query object.
+ */
+function qomaram_include_news_in_wp_archives( $query ) {
+	if ( is_admin() || ! $query->is_main_query() ) {
+		return;
+	}
+
+	if ( $query->is_category() || $query->is_tag() || $query->is_date() || $query->is_author() || $query->is_feed() ) {
+		$current = $query->get( 'post_type' );
+		if ( empty( $current ) || 'post' === $current ) {
+			$query->set( 'post_type', array( QOMARAM_NEWS_CPT ) );
+		} elseif ( is_array( $current ) && ! in_array( QOMARAM_NEWS_CPT, $current, true ) ) {
+			$current[] = QOMARAM_NEWS_CPT;
+			$query->set( 'post_type', $current );
+		}
+	} elseif ( $query->is_search() ) {
+		$types = $query->get( 'post_type' );
+		if ( empty( $types ) || 'any' === $types || 'post' === $types ) {
+			$query->set( 'post_type', array( QOMARAM_NEWS_CPT, 'page', 'qomaram_martyr', 'qomaram_unknown' ) );
+		} elseif ( is_array( $types ) ) {
+			$types = array_diff( $types, array( 'post' ) );
+			if ( ! in_array( QOMARAM_NEWS_CPT, $types, true ) ) {
+				$types[] = QOMARAM_NEWS_CPT;
+			}
+			$query->set( 'post_type', array_values( $types ) );
+		}
+	}
+}
+
+add_filter( 'get_the_excerpt', 'qomaram_news_fallback_excerpt', 10, 2 );
+/**
+ * Ensure Elementor/Hero post excerpt widgets receive clean summary for `qomaram_news`.
+ *
+ * @param string       $excerpt Existing excerpt.
+ * @param WP_Post|null $post Post object.
+ * @return string
+ */
+function qomaram_news_fallback_excerpt( $excerpt, $post = null ) {
+	$post = get_post( $post );
+	if ( ! $post || QOMARAM_NEWS_CPT !== $post->post_type ) {
+		return $excerpt;
+	}
+	if ( '' !== trim( (string) $excerpt ) ) {
+		return $excerpt;
+	}
+	return qomaram_get_news_short_excerpt( $post->ID, 22 );
+}
+
 add_action( 'add_meta_boxes_' . QOMARAM_NEWS_CPT, 'qomaram_register_news_meta_boxes' );
 /**
- * Register WP Admin meta box for Latest News fields.
+ * Register WP Admin meta boxes for Latest News fields and On-Page SEO + Score.
  */
 function qomaram_register_news_meta_boxes() {
 	add_meta_box(
 		'qomaram_news_details_meta',
-		'تنظیمات تصویر، چکیده و لینک منبع خبر (نمایش در بخش آخرین مطالب)',
+		'تنظیمات تصویر، چکیده و لینک منبع خبر (نمایش در بخش آخرین مطالب و هیرو)',
 		'qomaram_render_news_meta_box',
 		QOMARAM_NEWS_CPT,
 		'normal',
 		'high'
+	);
+
+	add_meta_box(
+		'qomaram_news_seo_meta',
+		'تنظیمات سئو و امتیاز بهینه‌سازی (SEO)',
+		'qomaram_render_news_seo_meta_box',
+		QOMARAM_NEWS_CPT,
+		'normal',
+		'default'
 	);
 }
 
@@ -116,7 +249,10 @@ function qomaram_register_news_meta_boxes() {
 function qomaram_render_news_meta_box( $post ) {
 	wp_nonce_field( 'qomaram_save_news_meta', 'qomaram_news_nonce' );
 
-	$image_id    = get_post_meta( $post->ID, '_qomaram_news_image_id', true );
+	$image_id    = absint( get_post_meta( $post->ID, '_qomaram_news_image_id', true ) );
+	if ( ! $image_id ) {
+		$image_id = absint( get_post_thumbnail_id( $post->ID ) );
+	}
 	$source_url  = get_post_meta( $post->ID, '_qomaram_news_source_url', true );
 	$source_name = get_post_meta( $post->ID, '_qomaram_news_source_name', true );
 	$click_mode  = get_post_meta( $post->ID, '_qomaram_news_click_mode', true );
@@ -127,7 +263,7 @@ function qomaram_render_news_meta_box( $post ) {
 	}
 	?>
 	<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 14px;margin-bottom:16px;color:#14532d;">
-		<strong>راهنمای سریع:</strong> تیتر خبر را در فیلد عنوان بالای صفحه، متن کامل خبر را در ویرایشگر متن اصلی، و تصویر، خلاصه کوتاه کارت و لینک منبع را در فیلدهای زیر ثبت کنید.
+		<strong>راهنمای سریع:</strong> تیتر خبر را در فیلد عنوان بالای صفحه، متن کامل خبر را در ویرایشگر متن اصلی، و تصویر، خلاصه کوتاه کارت و لینک منبع را در فیلدهای زیر ثبت کنید. دسته‌بندی و برچسب‌ها هم در ستون کناری مثل «نوشته‌ها» فعال هستند.
 	</div>
 
 	<?php
@@ -135,8 +271,8 @@ function qomaram_render_news_meta_box( $post ) {
 		qomaram_render_media_picker_field(
 			'_qomaram_news_image_id',
 			$image_id,
-			'تصویر خبر (نمایش در کارت صفحه اصلی و صفحه خبر)',
-			'اگر خالی بماند و تصویر شاخص انتخاب شده باشد، از تصویر شاخص استفاده می‌شود.'
+			'تصویر خبر (هماهنگ با تصویر شاخص در صفحه اصلی، هیرو و سئو)',
+			'تصویر انتخاب‌شده به‌صورت خودکار به‌عنوان تصویر شاخص سئو و کارت بنر بالای سایت نیز ثبت می‌شود.'
 		);
 	}
 	?>
@@ -167,16 +303,220 @@ function qomaram_render_news_meta_box( $post ) {
 	</div>
 
 	<div>
-		<label for="qomaram_news_excerpt" style="display:block;font-weight:700;margin-bottom:6px;">متن کوتاه برای نمایش در کارت «آخرین مطالب» (اختیاری)</label>
+		<label for="qomaram_news_excerpt" style="display:block;font-weight:700;margin-bottom:6px;">متن کوتاه برای نمایش در کارت «آخرین مطالب» و هیرو (اختیاری)</label>
 		<textarea id="qomaram_news_excerpt" name="_qomaram_news_excerpt" rows="3" class="widefat" placeholder="خلاصه کوتاه ۱ تا ۲ خطی برای نمایش زیر تیتر در صفحه اصلی..."><?php echo esc_textarea( $excerpt ); ?></textarea>
-		<p class="description">اگر این کادر خالی بماند، بخش کوتاهی از ابتدای متن خبر به‌طور خودکار در کارت نمایش داده می‌شود.</p>
+		<p class="description">اگر این کادر خالی بماند، بخش کوتاهی از ابتدای متن خبر به‌طور خودکار نمایش داده می‌شود.</p>
 	</div>
+	<?php
+}
+
+/**
+ * Compute an SEO score (0-100) and checklist for a Latest News post.
+ *
+ * @param int $post_id News post ID.
+ * @return array{score:int,color:string,label:string,checks:array}
+ */
+function qomaram_calculate_news_seo_score( $post_id ) {
+	$post = get_post( $post_id );
+	if ( ! $post ) {
+		return array(
+			'score'  => 0,
+			'color'  => '#dc2626',
+			'label'  => 'نامشخص',
+			'checks' => array(),
+		);
+	}
+
+	$focus_kw   = trim( (string) get_post_meta( $post_id, '_qomaram_seo_focus_kw', true ) );
+	$seo_title  = trim( (string) get_post_meta( $post_id, '_qomaram_seo_title', true ) );
+	$seo_desc   = trim( (string) get_post_meta( $post_id, '_qomaram_seo_desc', true ) );
+	$post_title = trim( (string) $post->post_title );
+	$eff_title  = '' !== $seo_title ? $seo_title : $post_title;
+	$eff_desc   = '' !== $seo_desc ? $seo_desc : qomaram_get_news_short_excerpt( $post_id, 26 );
+
+	$content_text = trim( (string) wp_strip_all_tags( strip_shortcodes( (string) $post->post_content ) ) );
+	$word_count   = '' !== $content_text ? count( preg_split( '/\s+/u', $content_text ) ) : 0;
+
+	$has_image = ( absint( get_post_meta( $post_id, '_qomaram_news_image_id', true ) ) > 0 || absint( get_post_thumbnail_id( $post_id ) ) > 0 );
+	$has_cats  = ! empty( wp_get_post_categories( $post_id ) );
+	$has_src   = '' !== trim( (string) get_post_meta( $post_id, '_qomaram_news_source_url', true ) );
+
+	$score  = 0;
+	$checks = array();
+
+	// 1. Focus keyword set & present in title/desc.
+	$kw_ok = '' !== $focus_kw;
+	if ( $kw_ok ) {
+		$score += 15;
+	}
+	$checks[] = array(
+		'ok'   => $kw_ok,
+		'text' => 'تعیین کلمه کلیدی کانونی (+15)',
+	);
+
+	$kw_in_title = $kw_ok && ( false !== mb_stripos( $eff_title, $focus_kw, 0, 'UTF-8' ) );
+	if ( $kw_in_title ) {
+		$score += 20;
+	}
+	$checks[] = array(
+		'ok'   => $kw_in_title,
+		'text' => 'استفاده از کلمه کلیدی در تیتر یا عنوان سئو (+20)',
+	);
+
+	$kw_in_desc = $kw_ok && ( false !== mb_stripos( $eff_desc, $focus_kw, 0, 'UTF-8' ) );
+	if ( $kw_in_desc ) {
+		$score += 10;
+	}
+	$checks[] = array(
+		'ok'   => $kw_in_desc,
+		'text' => 'استفاده از کلمه کلیدی در توضیحات متا (+10)',
+	);
+
+	// 2. SEO / Post title length.
+	$title_len = mb_strlen( $eff_title, 'UTF-8' );
+	$title_ok  = ( $title_len >= 15 && $title_len <= 68 );
+	if ( $title_ok ) {
+		$score += 15;
+	} elseif ( $title_len > 0 ) {
+		$score += 7;
+	}
+	$checks[] = array(
+		'ok'   => $title_ok,
+		'text' => sprintf( 'طول مناسب عنوان سئو: %d کاراکتر (بهترین: ۱۵ تا ۶۸) (+15)', $title_len ),
+	);
+
+	// 3. Meta description length.
+	$desc_len = mb_strlen( $eff_desc, 'UTF-8' );
+	$desc_ok  = ( $desc_len >= 70 && $desc_len <= 170 );
+	if ( $desc_ok ) {
+		$score += 15;
+	} elseif ( $desc_len >= 30 ) {
+		$score += 8;
+	}
+	$checks[] = array(
+		'ok'   => $desc_ok,
+		'text' => sprintf( 'طول توضیحات متا: %d کاراکتر (بهترین: ۷۰ تا ۱۷۰) (+15)', $desc_len ),
+	);
+
+	// 4. Content richness.
+	$content_ok = ( $word_count >= 100 );
+	if ( $content_ok ) {
+		$score += 15;
+	} elseif ( $word_count >= 40 ) {
+		$score += 8;
+	}
+	$checks[] = array(
+		'ok'   => $content_ok,
+		'text' => sprintf( 'غنای متن خبر: %d کلمه (حداقل ۱۰۰ کلمه) (+15)', $word_count ),
+	);
+
+	// 5. Image & taxonomy/source signals.
+	if ( $has_image ) {
+		$score += 5;
+	}
+	$checks[] = array(
+		'ok'   => $has_image,
+		'text' => 'انتخاب تصویر شاخص / تصویر خبر (+5)',
+	);
+
+	$cat_or_src = ( $has_cats || $has_src );
+	if ( $cat_or_src ) {
+		$score += 5;
+	}
+	$checks[] = array(
+		'ok'   => $cat_or_src,
+		'text' => 'تعیین دسته‌بندی یا لینک منبع (+5)',
+	);
+
+	$score = min( 100, max( 0, $score ) );
+	if ( $score >= 75 ) {
+		$color = '#017a5c';
+		$label = 'عالی';
+	} elseif ( $score >= 45 ) {
+		$color = '#d97706';
+		$label = 'متوسط';
+	} else {
+		$color = '#dc2626';
+		$label = 'نیاز به بهبود';
+	}
+
+	return array(
+		'score'  => $score,
+		'color'  => $color,
+		'label'  => $label,
+		'checks' => $checks,
+	);
+}
+
+/**
+ * Render the On-Page SEO & Live Score meta box on `qomaram_news`.
+ *
+ * @param WP_Post $post Current news post object.
+ */
+function qomaram_render_news_seo_meta_box( $post ) {
+	$focus_kw  = (string) get_post_meta( $post->ID, '_qomaram_seo_focus_kw', true );
+	$seo_title = (string) get_post_meta( $post->ID, '_qomaram_seo_title', true );
+	$seo_desc  = (string) get_post_meta( $post->ID, '_qomaram_seo_desc', true );
+	$robots    = (string) get_post_meta( $post->ID, '_qomaram_seo_robots', true );
+	if ( ! in_array( $robots, array( 'index, follow', 'noindex, follow' ), true ) ) {
+		$robots = 'index, follow';
+	}
+
+	$seo_report = qomaram_calculate_news_seo_score( $post->ID );
+	$views      = function_exists( 'get_post_view' ) ? get_post_view( $post->ID ) : absint( get_post_meta( $post->ID, 'post_views', true ) );
+	?>
+	<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:16px;">
+		<div>
+			<strong>امتیاز فعلی سئو:</strong>
+			<span style="display:inline-block;padding:3px 10px;border-radius:999px;background:<?php echo esc_attr( $seo_report['color'] ); ?>;color:#fff;font-weight:700;margin-right:6px;">
+				<?php echo esc_html( sprintf( '%d / 100 (%s)', $seo_report['score'], $seo_report['label'] ) ); ?>
+			</span>
+		</div>
+		<div>
+			<strong>تعداد بازدید ثبت‌شده:</strong>
+			<span style="font-weight:700;color:#0f172a;"><?php echo esc_html( $views ); ?></span>
+		</div>
+	</div>
+
+	<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:16px;">
+		<div>
+			<label for="qomaram_seo_focus_kw" style="display:block;font-weight:700;margin-bottom:6px;">کلمه کلیدی کانونی (Focus Keyword)</label>
+			<input type="text" id="qomaram_seo_focus_kw" name="_qomaram_seo_focus_kw" value="<?php echo esc_attr( $focus_kw ); ?>" class="widefat" placeholder="مثلاً: مرمت قبور بهشت معصومه" />
+		</div>
+		<div>
+			<label for="qomaram_seo_robots" style="display:block;font-weight:700;margin-bottom:6px;">وضعیت ایندکس در گوگل (Robots)</label>
+			<select id="qomaram_seo_robots" name="_qomaram_seo_robots" class="widefat">
+				<option value="index, follow" <?php selected( $robots, 'index, follow' ); ?>>نمایه و دنبال‌کردن (index, follow - پیشنهادی)</option>
+				<option value="noindex, follow" <?php selected( $robots, 'noindex, follow' ); ?>>عدم نمایه در گوگل (noindex, follow)</option>
+			</select>
+		</div>
+	</div>
+
+	<div style="margin-bottom:14px;">
+		<label for="qomaram_seo_title" style="display:block;font-weight:700;margin-bottom:6px;">عنوان سئو (Meta Title - اختیاری)</label>
+		<input type="text" id="qomaram_seo_title" name="_qomaram_seo_title" value="<?php echo esc_attr( $seo_title ); ?>" class="widefat" placeholder="اگر خالی بماند، تیتر اصلی خبر به‌عنوان عنوان سئو استفاده می‌شود..." />
+	</div>
+
+	<div style="margin-bottom:16px;">
+		<label for="qomaram_seo_desc" style="display:block;font-weight:700;margin-bottom:6px;">توضیحات متا (Meta Description - نمایش در نتایج گوگل)</label>
+		<textarea id="qomaram_seo_desc" name="_qomaram_seo_desc" rows="2" class="widefat" placeholder="خلاصهٔ سئوشده بین ۷۰ تا ۱۶۰ کاراکتر برای نمایش زیر تیتر در جستجوی گوگل..."><?php echo esc_textarea( $seo_desc ); ?></textarea>
+	</div>
+
+	<?php if ( ! empty( $seo_report['checks'] ) ) : ?>
+		<ul style="margin:0;padding:12px 16px;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;">
+			<?php foreach ( $seo_report['checks'] as $chk ) : ?>
+				<li style="margin:0;color:<?php echo $chk['ok'] ? '#017a5c' : '#64748b'; ?>;font-weight:<?php echo $chk['ok'] ? '600' : '400'; ?>;">
+					<?php echo $chk['ok'] ? '✔ ' : '○ '; ?><?php echo esc_html( $chk['text'] ); ?>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+	<?php endif; ?>
 	<?php
 }
 
 add_action( 'save_post_' . QOMARAM_NEWS_CPT, 'qomaram_save_news_meta' );
 /**
- * Persist sanitized Latest News meta fields on post save.
+ * Persist Latest News fields, SEO meta, and sync WP featured image + excerpt.
  *
  * @param int $post_id Saved post ID.
  */
@@ -194,9 +534,17 @@ function qomaram_save_news_meta( $post_id ) {
 		return;
 	}
 
+	// Sync news image with core WordPress Featured Image (_thumbnail_id) for Hero/SEO/OG parity.
 	$image_id = isset( $_POST['_qomaram_news_image_id'] ) ? absint( $_POST['_qomaram_news_image_id'] ) : 0;
+	$thumb_id = absint( get_post_thumbnail_id( $post_id ) );
+
 	if ( $image_id > 0 ) {
 		update_post_meta( $post_id, '_qomaram_news_image_id', $image_id );
+		if ( $thumb_id !== $image_id ) {
+			set_post_thumbnail( $post_id, $image_id );
+		}
+	} elseif ( $thumb_id > 0 ) {
+		update_post_meta( $post_id, '_qomaram_news_image_id', $thumb_id );
 	} else {
 		delete_post_meta( $post_id, '_qomaram_news_image_id' );
 	}
@@ -220,11 +568,220 @@ function qomaram_save_news_meta( $post_id ) {
 
 	$excerpt = isset( $_POST['_qomaram_news_excerpt'] ) ? sanitize_textarea_field( wp_unslash( $_POST['_qomaram_news_excerpt'] ) ) : '';
 	update_post_meta( $post_id, '_qomaram_news_excerpt', $excerpt );
+
+	// Persist SEO fields.
+	$focus_kw  = isset( $_POST['_qomaram_seo_focus_kw'] ) ? sanitize_text_field( wp_unslash( $_POST['_qomaram_seo_focus_kw'] ) ) : '';
+	$seo_title = isset( $_POST['_qomaram_seo_title'] ) ? sanitize_text_field( wp_unslash( $_POST['_qomaram_seo_title'] ) ) : '';
+	$seo_desc  = isset( $_POST['_qomaram_seo_desc'] ) ? sanitize_textarea_field( wp_unslash( $_POST['_qomaram_seo_desc'] ) ) : '';
+	$robots    = isset( $_POST['_qomaram_seo_robots'] ) ? sanitize_text_field( wp_unslash( $_POST['_qomaram_seo_robots'] ) ) : 'index, follow';
+	if ( ! in_array( $robots, array( 'index, follow', 'noindex, follow' ), true ) ) {
+		$robots = 'index, follow';
+	}
+	update_post_meta( $post_id, '_qomaram_seo_focus_kw', $focus_kw );
+	update_post_meta( $post_id, '_qomaram_seo_title', $seo_title );
+	update_post_meta( $post_id, '_qomaram_seo_desc', $seo_desc );
+	update_post_meta( $post_id, '_qomaram_seo_robots', $robots );
+
+	// Initialize `post_views` key if missing so views sorting includes newly published news.
+	if ( '' === get_post_meta( $post_id, 'post_views', true ) ) {
+		update_post_meta( $post_id, 'post_views', 0 );
+	}
+
+	// Sync custom card excerpt into core `post_excerpt` when empty so Elementor Hero/feeds match.
+	$post_obj = get_post( $post_id );
+	if ( $post_obj && '' !== trim( $excerpt ) && trim( (string) $post_obj->post_excerpt ) !== trim( $excerpt ) ) {
+		remove_action( 'save_post_' . QOMARAM_NEWS_CPT, 'qomaram_save_news_meta' );
+		wp_update_post(
+			array(
+				'ID'           => $post_id,
+				'post_excerpt' => $excerpt,
+			)
+		);
+		add_action( 'save_post_' . QOMARAM_NEWS_CPT, 'qomaram_save_news_meta' );
+	}
+}
+
+/**
+ * Determine whether an external dedicated SEO plugin (Yoast, RankMath, AIOSEO) is active.
+ *
+ * @return bool
+ */
+function qomaram_has_third_party_seo_plugin() {
+	return defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'AIOSEO_VERSION' );
+}
+
+add_filter( 'pre_get_document_title', 'qomaram_news_custom_document_title', 20 );
+/**
+ * Apply custom SEO Meta Title for single `qomaram_news` pages when no external SEO plugin overrides it.
+ *
+ * @param string $title Default document title.
+ * @return string
+ */
+function qomaram_news_custom_document_title( $title ) {
+	if ( ! is_singular( QOMARAM_NEWS_CPT ) || qomaram_has_third_party_seo_plugin() ) {
+		return $title;
+	}
+	$post_id   = get_queried_object_id();
+	$seo_title = $post_id ? trim( (string) get_post_meta( $post_id, '_qomaram_seo_title', true ) ) : '';
+	if ( '' !== $seo_title ) {
+		return $seo_title . ' – ' . get_bloginfo( 'name' );
+	}
+	return $title;
+}
+
+add_action( 'wp_head', 'qomaram_output_news_seo_head', 5 );
+/**
+ * Output meta description, robots, OpenGraph, Twitter card, and NewsArticle Schema JSON-LD.
+ */
+function qomaram_output_news_seo_head() {
+	if ( ! is_singular( QOMARAM_NEWS_CPT ) || qomaram_has_third_party_seo_plugin() ) {
+		return;
+	}
+
+	$post_id = get_queried_object_id();
+	if ( ! $post_id ) {
+		return;
+	}
+
+	$item      = qomaram_get_news_item_data( $post_id );
+	$seo_title = trim( (string) get_post_meta( $post_id, '_qomaram_seo_title', true ) );
+	$seo_desc  = trim( (string) get_post_meta( $post_id, '_qomaram_seo_desc', true ) );
+	$robots    = trim( (string) get_post_meta( $post_id, '_qomaram_seo_robots', true ) );
+
+	$eff_title = '' !== $seo_title ? $seo_title : $item['title'];
+	$eff_desc  = '' !== $seo_desc ? $seo_desc : qomaram_get_news_short_excerpt( $post_id, 28 );
+	if ( ! in_array( $robots, array( 'index, follow', 'noindex, follow' ), true ) ) {
+		$robots = 'index, follow';
+	}
+
+	echo '<meta name="description" content="' . esc_attr( $eff_desc ) . '" />' . "\n";
+	echo '<meta property="og:type" content="article" />' . "\n";
+	echo '<meta property="og:title" content="' . esc_attr( $eff_title ) . '" />' . "\n";
+	echo '<meta property="og:description" content="' . esc_attr( $eff_desc ) . '" />' . "\n";
+	echo '<meta property="og:url" content="' . esc_url( $item['permalink'] ) . '" />' . "\n";
+	echo '<meta property="og:image" content="' . esc_url( $item['image_url'] ) . '" />' . "\n";
+	echo '<meta name="twitter:card" content="summary_large_image" />' . "\n";
+	echo '<meta name="twitter:title" content="' . esc_attr( $eff_title ) . '" />' . "\n";
+	echo '<meta name="twitter:description" content="' . esc_attr( $eff_desc ) . '" />' . "\n";
+	echo '<meta name="twitter:image" content="' . esc_url( $item['image_url'] ) . '" />' . "\n";
+
+	$schema = array(
+		'@context'         => 'https://schema.org',
+		'@type'            => 'NewsArticle',
+		'headline'         => $eff_title,
+		'description'      => $eff_desc,
+		'image'            => array( $item['image_url'] ),
+		'datePublished'    => get_the_date( DATE_W3C, $post_id ),
+		'dateModified'     => get_the_modified_date( DATE_W3C, $post_id ),
+		'mainEntityOfPage' => array(
+			'@type' => 'WebPage',
+			'@id'   => $item['permalink'],
+		),
+		'publisher'        => array(
+			'@type' => 'Organization',
+			'name'  => get_bloginfo( 'name' ),
+		),
+	);
+	if ( '' !== $item['source_url'] ) {
+		$schema['isBasedOn'] = $item['source_url'];
+	}
+	echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";
+}
+
+add_filter( 'wp_robots', 'qomaram_filter_news_robots' );
+/**
+ * Apply explicit per-article noindex via WordPress core `wp_robots` filter (avoids duplicate tags).
+ *
+ * @param array $robots Associative array of robots directives.
+ * @return array
+ */
+function qomaram_filter_news_robots( $robots ) {
+	if ( ! is_singular( QOMARAM_NEWS_CPT ) || qomaram_has_third_party_seo_plugin() ) {
+		return $robots;
+	}
+	$post_id = get_queried_object_id();
+	$setting = $post_id ? trim( (string) get_post_meta( $post_id, '_qomaram_seo_robots', true ) ) : '';
+	if ( 'noindex, follow' === $setting ) {
+		unset( $robots['index'] );
+		$robots['noindex'] = true;
+		$robots['follow']  = true;
+	}
+	return $robots;
+}
+
+add_filter( 'elementor/widget/render_content', 'qomaram_fix_hero_news_publish_date_widget', 10, 2 );
+/**
+ * Fix parent theme `ar_post_publish_date` hardcoding post_type=`post` so Hero shows Jalali dates for `qomaram_news`.
+ *
+ * @param string                 $content Rendered widget HTML.
+ * @param \Elementor\Widget_Base $widget Elementor widget instance.
+ * @return string
+ */
+function qomaram_fix_hero_news_publish_date_widget( $content, $widget ) {
+	if ( is_object( $widget ) && method_exists( $widget, 'get_name' ) && 'ar_post_publish_date' === $widget->get_name() ) {
+		if ( '' === trim( (string) $content ) && QOMARAM_NEWS_CPT === get_post_type() ) {
+			$date_str = function_exists( 'qomaram_format_jalali_date' ) ? qomaram_format_jalali_date( get_the_ID() ) : get_the_date();
+			return '<p class="post-dates">' . esc_html( $date_str ) . '</p>';
+		}
+	}
+	return $content;
+}
+
+/**
+ * Shared renderer for news cards in /blog/ and category/tag/date archives.
+ *
+ * @param array $item Structured news data from qomaram_get_news_item_data().
+ */
+function qomaram_render_news_archive_card( $item ) {
+	?>
+	<article class="qomaram-post-card qomaram-post-card--color qomaram-news-card">
+		<a
+			class="qomaram-post-card__thumb qomaram-news-card__thumb"
+			href="<?php echo esc_url( $item['card_href'] ); ?>"
+			<?php echo $item['card_external'] ? 'target="_blank" rel="noopener noreferrer"' : ''; ?>
+		>
+			<img src="<?php echo esc_url( $item['thumb_url'] ); ?>" alt="<?php echo esc_attr( $item['title'] ); ?>" loading="lazy" />
+			<?php if ( '' !== $item['source_name'] ) : ?>
+				<span class="qomaram-news-card__source-badge"><?php echo esc_html( $item['source_name'] ); ?></span>
+			<?php endif; ?>
+		</a>
+
+		<div class="qomaram-post-card__body">
+			<div class="qomaram-news-card__date-row">
+				<span class="qomaram-post-card__date"><?php echo esc_html( $item['date'] ); ?></span>
+			</div>
+
+			<h3 class="qomaram-post-card__title">
+				<a
+					href="<?php echo esc_url( $item['card_href'] ); ?>"
+					<?php echo $item['card_external'] ? 'target="_blank" rel="noopener noreferrer"' : ''; ?>
+				>
+					<?php echo esc_html( $item['title'] ); ?>
+				</a>
+			</h3>
+
+			<?php if ( '' !== $item['excerpt'] ) : ?>
+				<p class="qomaram-post-card__excerpt qomaram-news-card__excerpt"><?php echo esc_html( $item['excerpt'] ); ?></p>
+			<?php endif; ?>
+
+			<div class="qomaram-news-archive__actions">
+				<a class="qomaram-btn qomaram-btn--primary" href="<?php echo esc_url( $item['permalink'] ); ?>">
+					مشاهده متن کامل
+				</a>
+				<?php if ( '' !== $item['source_url'] ) : ?>
+					<a class="qomaram-btn qomaram-btn--outline" href="<?php echo esc_url( $item['source_url'] ); ?>" target="_blank" rel="noopener noreferrer">
+						لینک منبع ↗
+					</a>
+				<?php endif; ?>
+			</div>
+		</div>
+	</article>
+	<?php
 }
 
 add_filter( 'manage_' . QOMARAM_NEWS_CPT . '_posts_columns', 'qomaram_news_admin_columns' );
 /**
- * Add informative columns to the Latest News WP Admin table.
+ * Add image, source, SEO score, view count, and click mode columns to the Admin list table.
  *
  * @param array $columns Default columns.
  * @return array
@@ -233,13 +790,15 @@ function qomaram_news_admin_columns( $columns ) {
 	$new_columns = array();
 	foreach ( $columns as $key => $label ) {
 		if ( 'cb' === $key ) {
-			$new_columns[ $key ]              = $label;
-			$new_columns['qomaram_news_img']  = 'تصویر';
+			$new_columns[ $key ]             = $label;
+			$new_columns['qomaram_news_img'] = 'تصویر';
 			continue;
 		}
 		$new_columns[ $key ] = $label;
 		if ( 'title' === $key ) {
 			$new_columns['qomaram_news_source'] = 'لینک منبع';
+			$new_columns['qomaram_news_seo']    = 'امتیاز سئو';
+			$new_columns['qomaram_news_views']  = 'بازدید';
 			$new_columns['qomaram_news_mode']   = 'رفتار کلیک';
 		}
 	}
@@ -271,6 +830,12 @@ function qomaram_news_admin_column_values( $column, $post_id ) {
 		} else {
 			echo esc_html( '' !== $source_name ? $source_name : '—' );
 		}
+	} elseif ( 'qomaram_news_seo' === $column ) {
+		$report = qomaram_calculate_news_seo_score( $post_id );
+		echo '<span style="display:inline-block;padding:2px 9px;border-radius:999px;background:' . esc_attr( $report['color'] ) . ';color:#fff;font-size:11px;font-weight:700;">' . esc_html( $report['score'] . '/100' ) . '</span>';
+	} elseif ( 'qomaram_news_views' === $column ) {
+		$views = function_exists( 'get_post_view' ) ? get_post_view( $post_id ) : absint( get_post_meta( $post_id, 'post_views', true ) );
+		echo esc_html( (string) $views );
 	} elseif ( 'qomaram_news_mode' === $column ) {
 		$mode = (string) get_post_meta( $post_id, '_qomaram_news_click_mode', true );
 		if ( 'external' === $mode ) {
@@ -331,7 +896,6 @@ function qomaram_get_news_short_excerpt( $post_id, $word_limit = 22 ) {
 		$raw = (string) $post->post_content;
 	}
 
-	// Remove optional lead heading block when content is migrated from news portals.
 	$clean = preg_replace( '/<h1[^>]*>.*?<\/h1>/is', ' ', $raw );
 	$plain = wp_strip_all_tags( strip_shortcodes( (string) $clean ), true );
 	$plain = str_replace( "\xc2\xa0", ' ', $plain );
@@ -378,6 +942,7 @@ function qomaram_get_news_item_data( $post_id ) {
 	$click_mode    = (string) get_post_meta( $post_id, '_qomaram_news_click_mode', true );
 	$card_external = ( 'external' === $click_mode && '' !== $source_url );
 	$permalink     = get_permalink( $post_id );
+	$views         = function_exists( 'get_post_view' ) ? get_post_view( $post_id ) : absint( get_post_meta( $post_id, 'post_views', true ) );
 
 	return array(
 		'id'            => $post_id,
@@ -391,6 +956,7 @@ function qomaram_get_news_item_data( $post_id ) {
 		'click_mode'    => $card_external ? 'external' : 'internal',
 		'card_href'     => $card_external ? $source_url : $permalink,
 		'card_external' => $card_external,
+		'views'         => $views,
 		'date'          => function_exists( 'qomaram_format_jalali_date' ) ? qomaram_format_jalali_date( $post_id ) : get_the_date( '', $post_id ),
 	);
 }

@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'QOMARAM_CHILD_ASSETS_VER', '2.5.0' );
+define( 'QOMARAM_CHILD_ASSETS_VER', '2.9.0' );
 
 require_once get_stylesheet_directory() . '/inc/martyrs-cpt.php';
 require_once get_stylesheet_directory() . '/inc/news-cpt.php';
@@ -294,4 +294,27 @@ function qomaram_news_archive_shortcode( $atts = array() ) {
 	);
 
 	return qomaram_render_section_partial( 'template-parts/sections/news-archive', $atts );
+}
+
+add_shortcode( 'qomaram_hero_section', 'qomaram_hero_section_shortcode' );
+/**
+ * Shortcode for the modern redesigned Homepage Hero (Hadith + Latest News slider).
+ *
+ * @param array $atts Shortcode attributes.
+ * @return string
+ */
+function qomaram_hero_section_shortcode( $atts = array() ) {
+	$atts = shortcode_atts(
+		array(
+			'instance_id'    => 'qomaram-hero',
+			'posts_per_page' => '5',
+			'hadith_title'   => 'امام جعفر صادق (علیه‌السلام):',
+			'hadith_ar'      => 'اَكثِرِالزّادَ فَإنَّ السَّفَر بَعیدٌ!',
+			'hadith_fa'      => 'همراه خود توشه و ساز و برگ را زیاد بردار که سفر، طولانی و دور و دراز است!',
+		),
+		$atts,
+		'qomaram_hero_section'
+	);
+
+	return qomaram_render_section_partial( 'template-parts/sections/hero', $atts );
 }
