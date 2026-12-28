@@ -9,9 +9,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$martyrs_count_obj = wp_count_posts( QOMARAM_MARTYR_CPT );
-$martyrs_total     = isset( $martyrs_count_obj->publish ) ? absint( $martyrs_count_obj->publish ) : 0;
-$directory_url     = qomaram_get_martyrs_directory_url();
+$martyrs_total         = qomaram_count_martyrs_by_group( QOMARAM_GROUP_PLOT );
+$unknown_martyrs_total = qomaram_count_martyrs_by_group( QOMARAM_GROUP_UNKNOWN );
+$directory_url         = qomaram_get_martyrs_directory_url();
+$unknown_dir_url       = qomaram_get_unknown_martyrs_directory_url();
 
 $plot_cards = array(
 	array(
@@ -25,12 +26,12 @@ $plot_cards = array(
 	),
 	array(
 		'featured' => false,
-		'badge'    => 'زیارتگاه',
+		'badge'    => $unknown_martyrs_total > 0 ? sprintf( '%s شهید گمنام', number_format_i18n( $unknown_martyrs_total ) ) : 'زیارتگاه',
 		'title'    => 'قطعه شهدای گمنام',
-		'desc'     => 'آشنایی با یادمان‌ها و مزار مطهر شهدای گمنام آرامستان بهشت معصومه (س) قم.',
+		'desc'     => 'جستجو، مشخصات مزار و روایت‌های شهدای گمنام آرامستان بهشت معصومه (س) قم.',
 		'image'    => 'https://qomaram.ir/wp-content/uploads/2024/12/2134968-1.jpg',
-		'cta'      => 'مشاهده صفحه شهدای گمنام',
-		'url'      => home_url( '/%d8%b4%d9%87%d8%af%d8%a7%db%8c-%da%af%d9%85%d9%86%d8%a7%d9%85/' ),
+		'cta'      => 'مشاهده و جستجو در شهدای گمنام',
+		'url'      => $unknown_dir_url,
 	),
 	array(
 		'featured' => false,

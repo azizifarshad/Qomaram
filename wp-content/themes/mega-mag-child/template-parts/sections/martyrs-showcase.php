@@ -11,6 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $instance_id    = sanitize_html_class( isset( $args['instance_id'] ) ? $args['instance_id'] : 'martyrs-section' );
 $source         = isset( $args['source'] ) ? $args['source'] : 'posts';
+$martyr_group   = isset( $args['martyr_group'] ) ? qomaram_normalize_martyr_group( $args['martyr_group'] ) : QOMARAM_GROUP_PLOT;
 $title_light    = isset( $args['title_light'] ) ? $args['title_light'] : '';
 $title_bold     = isset( $args['title_bold'] ) ? $args['title_bold'] : '';
 $category_slug  = isset( $args['category'] ) ? sanitize_title( $args['category'] ) : '';
@@ -26,10 +27,12 @@ $fallback_image = isset( $args['fallback_image'] ) ? $args['fallback_image'] : '
 $slides = array();
 $limit  = $posts_per_page > 0 ? $posts_per_page : 8;
 
-if ( 'martyrs' === $source && post_type_exists( QOMARAM_MARTYR_CPT ) ) {
+$target_cpt = qomaram_get_post_type_for_group( $martyr_group );
+
+if ( 'martyrs' === $source && post_type_exists( $target_cpt ) ) {
 	$martyr_query = new WP_Query(
 		array(
-			'post_type'      => QOMARAM_MARTYR_CPT,
+			'post_type'      => $target_cpt,
 			'post_status'    => 'publish',
 			'posts_per_page' => $limit,
 			'orderby'        => 'date',
@@ -52,7 +55,7 @@ if ( 'martyrs' === $source && post_type_exists( QOMARAM_MARTYR_CPT ) ) {
 				'title'     => $teaser['title'],
 				'image_url' => $teaser['image_url'],
 				'excerpt'   => $summary,
-				'date'      => get_the_date(),
+				'date'      => function_exists( 'qomaram_format_jalali_date' ) ? qomaram_format_jalali_date( get_the_ID() ) : get_the_date(),
 				'permalink' => $teaser['permalink'],
 				'cta'       => 'مشاهده پرونده شهید',
 			);
@@ -85,7 +88,7 @@ if ( empty( $slides ) ) {
 				'title'     => get_the_title(),
 				'image_url' => $thumb_url,
 				'excerpt'   => wp_trim_words( get_the_excerpt(), 18, '...' ),
-				'date'      => get_the_date(),
+				'date'      => function_exists( 'qomaram_format_jalali_date' ) ? qomaram_format_jalali_date( get_the_ID() ) : get_the_date(),
 				'permalink' => get_permalink(),
 				'cta'       => 'مطالعه مطلب',
 			);

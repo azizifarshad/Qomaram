@@ -14,8 +14,16 @@
 
 			var prevSelector = sliderEl.getAttribute('data-prev');
 			var nextSelector = sliderEl.getAttribute('data-next');
+			var desktopCols = parseInt(sliderEl.getAttribute('data-desktop-cols') || '2', 10);
+			var tabletCols = parseInt(sliderEl.getAttribute('data-tablet-cols') || '2', 10);
+			if (!desktopCols || desktopCols < 1) {
+				desktopCols = 2;
+			}
+			if (!tabletCols || tabletCols < 1) {
+				tabletCols = 2;
+			}
 			var config = {
-				slidesPerView: 1.15,
+				slidesPerView: 1,
 				spaceBetween: 16,
 				watchOverflow: true,
 				observer: true,
@@ -26,11 +34,11 @@
 				},
 				breakpoints: {
 					640: {
-						slidesPerView: 2,
+						slidesPerView: tabletCols,
 						spaceBetween: 18
 					},
 					1025: {
-						slidesPerView: 2,
+						slidesPerView: desktopCols,
 						spaceBetween: 20
 					}
 				}

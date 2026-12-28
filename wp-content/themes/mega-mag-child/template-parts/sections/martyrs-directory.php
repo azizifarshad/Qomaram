@@ -11,6 +11,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+$group       = isset( $args['group'] ) ? qomaram_normalize_martyr_group( $args['group'] ) : QOMARAM_GROUP_PLOT;
+$is_unknown  = ( QOMARAM_GROUP_UNKNOWN === $group );
+$title_light = isset( $args['title_light'] ) && '' !== trim( $args['title_light'] ) ? $args['title_light'] : ( $is_unknown ? 'شهدای' : 'قطعه' );
+$title_bold  = isset( $args['title_bold'] ) && '' !== trim( $args['title_bold'] ) ? $args['title_bold'] : ( $is_unknown ? 'گمنام' : 'شهدا' );
+$group_label = trim( $title_light . ' ' . $title_bold );
+
 $filters = array(
 	'name'   => isset( $_GET['m_name'] ) ? sanitize_text_field( wp_unslash( $_GET['m_name'] ) ) : '',
 	'father' => isset( $_GET['m_father'] ) ? sanitize_text_field( wp_unslash( $_GET['m_father'] ) ) : '',
@@ -28,23 +34,25 @@ foreach ( $filters as $val ) {
 }
 
 $paged         = isset( $_GET['m_page'] ) ? max( 1, absint( $_GET['m_page'] ) ) : 1;
-$directory_url = get_permalink() ? get_permalink() : qomaram_get_martyrs_directory_url();
-$martyrs_query = qomaram_query_martyrs_directory( $filters, $paged, 9 );
+$directory_url = get_permalink() ? get_permalink() : qomaram_get_group_directory_url( $group );
+$martyrs_query = qomaram_query_martyrs_directory( $filters, $paged, 9, $group );
 ?>
-<section class="qomaram-section qomaram-directory" aria-label="جستجو و معرفی شهدای قطعه شهدا">
+<section class="qomaram-section qomaram-directory" aria-label="<?php echo esc_attr( 'جستجو و معرفی ' . $group_label ); ?>">
 	<nav class="qomaram-breadcrumb" aria-label="مسیر صفحه">
 		<a href="<?php echo esc_url( home_url( '/' ) ); ?>">خانه</a>
 		<span aria-hidden="true">/</span>
-		<a href="<?php echo esc_url( get_permalink( 8453 ) ? get_permalink( 8453 ) : home_url( '/%d8%a7%d9%86%d9%88%d8%a7%d8%b9-%d9%82%d8%b7%d8%b9%d8%a7%d8%aa/' ) ); ?>">انواع قطعات</a>
-		<span aria-hidden="true">/</span>
-		<span>قطعه شهدا</span>
+		<?php if ( ! $is_unknown ) : ?>
+			<a href="<?php echo esc_url( get_permalink( 8453 ) ? get_permalink( 8453 ) : home_url( '/%d8%a7%d9%86%d9%88%d8%a7%d8%b9-%d9%82%d8%b7%d8%b9%d8%a7%d8%aa/' ) ); ?>">انواع قطعات</a>
+			<span aria-hidden="true">/</span>
+		<?php endif; ?>
+		<span><?php echo esc_html( $group_label ); ?></span>
 	</nav>
 
 	<div class="qomaram-section-header">
 		<h1 class="qomaram-pill-heading">
 			<span class="qomaram-pill-heading__badge">
-				<span class="qomaram-pill-heading__light">قطعه</span>
-				<span class="qomaram-pill-heading__bold">شهدا</span>
+				<span class="qomaram-pill-heading__light"><?php echo esc_html( $title_light ); ?></span>
+				<span class="qomaram-pill-heading__bold"><?php echo esc_html( $title_bold ); ?></span>
 			</span>
 		</h1>
 		<span class="qomaram-section-header__line" aria-hidden="true"></span>
@@ -52,16 +60,16 @@ $martyrs_query = qomaram_query_martyrs_directory( $filters, $paged, 9 );
 
 	<form class="qomaram-search-box" method="get" action="<?php echo esc_url( $directory_url ); ?>">
 		<div class="qomaram-search-box__head">
-			<h2 class="qomaram-search-box__title">جستجوی مزار و مشخصات شهدا</h2>
+			<h2 class="qomaram-search-box__title"><?php echo esc_html( $is_unknown ? 'جستجوی مزار و مشخصات شهدای گمنام' : 'جستجوی مزار و مشخصات شهدا' ); ?></h2>
 			<span class="qomaram-search-box__count">
-				<?php echo esc_html( sprintf( '%s شهید یافت شد', number_format_i18n( $martyrs_query->found_posts ) ) ); ?>
+				<?php echo esc_html( sprintf( $is_unknown ? '%s شهید گمنام یافت شد' : '%s شهید یافت شد', number_format_i18n( $martyrs_query->found_posts ) ) ); ?>
 			</span>
 		</div>
 
 		<div class="qomaram-search-box__fields">
 			<div class="qomaram-field">
-				<label for="qomaram-m-name">نام و نام خانوادگی شهید</label>
-				<input id="qomaram-m-name" type="text" name="m_name" value="<?php echo esc_attr( $filters['name'] ); ?>" placeholder="مثلاً: محمدحسین فهمیده" />
+				<label for="qomaram-m-name"><?php echo esc_html( $is_unknown ? 'نام یا عنوان شهید گمنام' : 'نام و نام خانوادگی شهید' ); ?></label>
+				<input id="qomaram-m-name" type="text" name="m_name" value="<?php echo esc_attr( $filters['name'] ); ?>" placeholder="<?php echo esc_attr( $is_unknown ? 'مثلاً: عملیات خیبر' : 'مثلاً: محمدحسین فهمیده' ); ?>" />
 			</div>
 			<div class="qomaram-field">
 				<label for="qomaram-m-father">نام پدر</label>
@@ -110,7 +118,7 @@ $martyrs_query = qomaram_query_martyrs_directory( $filters, $paged, 9 );
 						<dl class="qomaram-martyr-card__specs">
 							<div>
 								<dt>نام پدر:</dt>
-								<dd><?php echo esc_html( '' !== $profile['father_name'] ? $profile['father_name'] : 'ثبت نشده' ); ?></dd>
+								<dd><?php echo esc_html( '' !== $profile['father_name'] ? $profile['father_name'] : ( $is_unknown ? 'نامشخص (گمنام)' : 'ثبت نشده' ) ); ?></dd>
 							</div>
 							<div>
 								<dt>قطعه:</dt>

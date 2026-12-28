@@ -17,15 +17,19 @@ $directory_url = function_exists( 'qomaram_get_martyrs_directory_url' ) ? qomara
 		<?php
 		while ( have_posts() ) :
 			the_post();
-			$profile = qomaram_get_martyr_profile_data( get_the_ID() );
+			$profile       = qomaram_get_martyr_profile_data( get_the_ID() );
+			$is_unknown    = ( QOMARAM_GROUP_UNKNOWN === $profile['martyr_group'] );
+			$directory_url = qomaram_get_group_directory_url( $profile['martyr_group'] );
 			?>
 			<article id="post-<?php the_ID(); ?>" <?php post_class( 'qomaram-section qomaram-martyr-profile' ); ?>>
 				<nav class="qomaram-breadcrumb" aria-label="مسیر صفحه">
 					<a href="<?php echo esc_url( home_url( '/' ) ); ?>">خانه</a>
 					<span aria-hidden="true">/</span>
-					<a href="<?php echo esc_url( get_permalink( 8453 ) ? get_permalink( 8453 ) : home_url( '/%d8%a7%d9%86%d9%88%d8%a7%d8%b9-%d9%82%d8%b7%d8%b9%d8%a7%d8%aa/' ) ); ?>">انواع قطعات</a>
-					<span aria-hidden="true">/</span>
-					<a href="<?php echo esc_url( $directory_url ); ?>">قطعه شهدا</a>
+					<?php if ( ! $is_unknown ) : ?>
+						<a href="<?php echo esc_url( get_permalink( 8453 ) ? get_permalink( 8453 ) : home_url( '/%d8%a7%d9%86%d9%88%d8%a7%d8%b9-%d9%82%d8%b7%d8%b9%d8%a7%d8%aa/' ) ); ?>">انواع قطعات</a>
+						<span aria-hidden="true">/</span>
+					<?php endif; ?>
+					<a href="<?php echo esc_url( $directory_url ); ?>"><?php echo esc_html( $is_unknown ? 'شهدای گمنام' : 'قطعه شهدا' ); ?></a>
 					<span aria-hidden="true">/</span>
 					<span><?php echo esc_html( $profile['full_name'] ); ?></span>
 				</nav>
@@ -37,13 +41,13 @@ $directory_url = function_exists( 'qomaram_get_martyrs_directory_url' ) ? qomara
 					</div>
 
 					<div class="qomaram-martyr-profile__info">
-						<span class="qomaram-martyr-profile__eyebrow">پرونده و مشخصات مزار شهید</span>
+						<span class="qomaram-martyr-profile__eyebrow"><?php echo esc_html( $is_unknown ? 'پرونده و مشخصات مزار شهید گمنام' : 'پرونده و مشخصات مزار شهید' ); ?></span>
 						<h1 class="qomaram-martyr-profile__title"><?php echo esc_html( $profile['full_name'] ); ?></h1>
 
 						<dl class="qomaram-martyr-profile__specs">
 							<div>
 								<dt>نام پدر</dt>
-								<dd><?php echo esc_html( '' !== $profile['father_name'] ? $profile['father_name'] : 'ثبت نشده' ); ?></dd>
+								<dd><?php echo esc_html( '' !== $profile['father_name'] ? $profile['father_name'] : ( $is_unknown ? 'نامشخص (گمنام)' : 'ثبت نشده' ) ); ?></dd>
 							</div>
 							<div>
 								<dt>شماره قطعه</dt>
@@ -79,7 +83,7 @@ $directory_url = function_exists( 'qomaram_get_martyrs_directory_url' ) ? qomara
 
 						<div class="qomaram-martyr-profile__actions">
 							<a class="qomaram-btn qomaram-btn--outline" href="<?php echo esc_url( $directory_url ); ?>">
-								بازگشت به جستجوی قطعه شهدا
+								<?php echo esc_html( $is_unknown ? 'بازگشت به جستجوی شهدای گمنام' : 'بازگشت به جستجوی قطعه شهدا' ); ?>
 							</a>
 						</div>
 					</div>

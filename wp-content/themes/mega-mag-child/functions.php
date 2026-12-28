@@ -9,7 +9,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+define( 'QOMARAM_CHILD_ASSETS_VER', '2.3.0' );
+
 require_once get_stylesheet_directory() . '/inc/martyrs-cpt.php';
+require_once get_stylesheet_directory() . '/inc/news-cpt.php';
+
+/**
+ * Format post publish date in Jalali (Persian) calendar matching parent theme widgets.
+ *
+ * @param int|WP_Post|null $post_id Post ID or object.
+ * @return string
+ */
+function qomaram_format_jalali_date( $post_id = null ) {
+	$raw_date = get_the_date( 'Y-m-d', $post_id );
+	if ( function_exists( 'convert_date' ) && '' !== $raw_date ) {
+		return convert_date( $raw_date, 'j F Y' );
+	}
+	return (string) get_the_date( '', $post_id );
+}
 
 add_action( 'wp_enqueue_scripts', 'mega_mag_child_enqueue_styles', 20 );
 /**
@@ -45,7 +62,7 @@ function mega_mag_child_enqueue_styles() {
 			'qomaram-sections-style',
 			get_stylesheet_directory_uri() . $sections_css_rel,
 			array( 'mega-mag-child-style' ),
-			(string) filemtime( $sections_css_path )
+			QOMARAM_CHILD_ASSETS_VER . '.' . filemtime( $sections_css_path )
 		);
 	}
 
@@ -60,7 +77,7 @@ function mega_mag_child_enqueue_styles() {
 			'qomaram-sections-script',
 			get_stylesheet_directory_uri() . $sections_js_rel,
 			$js_deps,
-			(string) filemtime( $sections_js_path ),
+			QOMARAM_CHILD_ASSETS_VER . '.' . filemtime( $sections_js_path ),
 			true
 		);
 	}
@@ -120,6 +137,7 @@ function qomaram_martyrs_section_shortcode( $atts = array() ) {
 		array(
 			'instance_id'    => 'martyrs-' . $instance_seq,
 			'source'         => 'posts',
+			'martyr_group'   => QOMARAM_GROUP_PLOT,
 			'title_light'    => 'قطعه',
 			'title_bold'     => 'شهدا',
 			'category'       => 'ghate-shohada',
@@ -137,9 +155,10 @@ function qomaram_martyrs_section_shortcode( $atts = array() ) {
 	);
 
 	$atts['posts_per_page'] = max( 1, min( 12, absint( $atts['posts_per_page'] ) ) );
+	$atts['martyr_group']   = qomaram_normalize_martyr_group( $atts['martyr_group'] );
 
 	if ( '' === trim( $atts['more_url'] ) && 'martyrs' === $atts['source'] ) {
-		$atts['more_url'] = qomaram_get_martyrs_directory_url();
+		$atts['more_url'] = qomaram_get_group_directory_url( $atts['martyr_group'] );
 	}
 
 	if ( '' === trim( $atts['more_url'] ) && '' !== trim( $atts['category'] ) ) {
@@ -193,10 +212,81 @@ function qomaram_plot_types_shortcode() {
 
 add_shortcode( 'qomaram_martyrs_directory', 'qomaram_martyrs_directory_shortcode' );
 /**
- * Shortcode for the searchable Martyrs Plot directory (انواع قطعات -> قطعه شهدا).
+ * Shortcode for searchable Martyrs or Unknown Martyrs directory pages.
  *
+ * @param array $atts Shortcode attributes.
  * @return string
  */
-function qomaram_martyrs_directory_shortcode() {
-	return qomaram_render_section_partial( 'template-parts/sections/martyrs-directory' );
+function qomaram_martyrs_directory_shortcode( $atts = array() ) {
+	$atts = shortcode_atts(
+		array(
+			'group'       => QOMARAM_GROUP_PLOT,
+			'title_light' => '',
+			'title_bold'  => '',
+		),
+		$atts,
+		'qomaram_martyrs_directory'
+	);
+
+	$atts['group'] = qomaram_normalize_martyr_group( $atts['group'] );
+	if ( '' === trim( $atts['title_light'] ) && '' === trim( $atts['title_bold'] ) ) {
+		if ( QOMARAM_GROUP_UNKNOWN === $atts['group'] ) {
+			$atts['title_light'] = 'شهدای';
+			$atts['title_bold']  = 'گمنام';
+		} else {
+			$atts['title_light'] = 'قطعه';
+			$atts['title_bold']  = 'شهدا';
+		}
+	}
+
+	return qomaram_render_section_partial( 'template-parts/sections/martyrs-directory', $atts );
+}
+
+add_shortcode( 'qomaram_latest_news_section', 'qomaram_latest_news_section_shortcode' );
+/**
+ * Shortcode for the custom Homepage Latest News (آخرین مطالب) carousel section.
+ *
+ * @param array $atts Shortcode attributes.
+ * @return string
+ */
+function qomaram_latest_news_section_shortcode( $atts = array() ) {
+	$atts = shortcode_atts(
+		array(
+			'instance_id'    => 'akharin-mataleb',
+			'title_light'    => 'آخرین',
+			'title_bold'     => 'مطالب',
+			'posts_per_page' => '8',
+			'more_label'     => 'ادامه مطالب',
+			'more_url'       => '',
+		),
+		$atts,
+		'qomaram_latest_news_section'
+	);
+
+	$atts['posts_per_page'] = max( 1, min( 16, absint( $atts['posts_per_page'] ) ) );
+	if ( '' === trim( $atts['more_url'] ) && function_exists( 'qomaram_get_news_archive_url' ) ) {
+		$atts['more_url'] = qomaram_get_news_archive_url();
+	}
+
+	return qomaram_render_section_partial( 'template-parts/sections/latest-news', $atts );
+}
+
+add_shortcode( 'qomaram_news_archive', 'qomaram_news_archive_shortcode' );
+/**
+ * Shortcode for the full Latest News archive & keyword search page (/blog/).
+ *
+ * @param array $atts Shortcode attributes.
+ * @return string
+ */
+function qomaram_news_archive_shortcode( $atts = array() ) {
+	$atts = shortcode_atts(
+		array(
+			'title_light' => 'آخرین',
+			'title_bold'  => 'مطالب',
+		),
+		$atts,
+		'qomaram_news_archive'
+	);
+
+	return qomaram_render_section_partial( 'template-parts/sections/news-archive', $atts );
 }
