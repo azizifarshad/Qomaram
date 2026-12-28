@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'QOMARAM_CHILD_ASSETS_VER', '2.3.0' );
+define( 'QOMARAM_CHILD_ASSETS_VER', '2.4.0' );
 
 require_once get_stylesheet_directory() . '/inc/martyrs-cpt.php';
 require_once get_stylesheet_directory() . '/inc/news-cpt.php';
