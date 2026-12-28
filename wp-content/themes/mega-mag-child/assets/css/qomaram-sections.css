@@ -128,7 +128,7 @@
 	background-color: rgba(255, 255, 255, 0.28);
 }
 
-/* 1. Organization Introduction */
+/* 1. Qom Cemeteries & Organization Introduction */
 .qomaram-org-intro__card {
 	display: grid;
 	grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
@@ -139,6 +139,13 @@
 	padding: 32px;
 	color: #ffffff;
 	box-shadow: 0 18px 40px rgba(24, 33, 45, 0.12);
+}
+
+.qomaram-org-intro__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
 }
 
 .qomaram-org-intro__eyebrow {
@@ -164,27 +171,11 @@
 }
 
 .qomaram-org-intro__text {
-	margin: 0 0 20px;
+	margin: 0 0 24px;
 	color: #eceff4;
 	font-size: 15px;
 	line-height: 2;
 	text-align: justify;
-}
-
-.qomaram-org-intro__highlights {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 10px;
-	margin-bottom: 24px;
-}
-
-.qomaram-org-intro__chip {
-	padding: 7px 14px;
-	border-radius: 12px;
-	background: rgba(255, 255, 255, 0.08);
-	border: 1px solid rgba(255, 255, 255, 0.14);
-	color: #f3f6fa;
-	font-size: 13px;
 }
 
 .qomaram-org-intro__media {
@@ -731,7 +722,8 @@
 	color: #334155;
 }
 
-.qomaram-field input {
+.qomaram-field input,
+.qomaram-field select {
 	width: 100%;
 	box-sizing: border-box;
 	padding: 10px 14px;
@@ -743,10 +735,42 @@
 	transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
-.qomaram-field input:focus {
+.qomaram-field input:focus,
+.qomaram-field select:focus {
 	outline: none;
 	border-color: #017a5c;
 	background: #ffffff;
+}
+
+.qomaram-org-search-box__fields {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 14px;
+	margin-bottom: 18px;
+}
+
+.qomaram-org-card__specs {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.qomaram-org-card__spec-wide {
+	grid-column: 1 / -1;
+}
+
+.qomaram-org-profile__highlights {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.qomaram-org-profile__chip {
+	padding: 6px 12px;
+	border-radius: 10px;
+	background: #f0fdf4;
+	border: 1px solid #bbf7d0;
+	color: #14532d;
+	font-size: 12.5px;
+	font-weight: 600;
 }
 
 .qomaram-search-box__actions {
@@ -1070,7 +1094,8 @@
 }
 
 @media (max-width: 1024px) {
-	.qomaram-search-box__fields {
+	.qomaram-search-box__fields,
+	.qomaram-org-search-box__fields {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 
@@ -1086,6 +1111,8 @@
 @media (max-width: 640px) {
 	.qomaram-plot-types__grid,
 	.qomaram-search-box__fields,
+	.qomaram-org-search-box__fields,
+	.qomaram-org-card__specs,
 	.qomaram-directory__grid,
 	.qomaram-martyr-profile__specs {
 		grid-template-columns: 1fr;

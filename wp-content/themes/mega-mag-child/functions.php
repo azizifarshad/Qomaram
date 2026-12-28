@@ -9,10 +9,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'QOMARAM_CHILD_ASSETS_VER', '2.9.0' );
+define( 'QOMARAM_CHILD_ASSETS_VER', '3.0.1' );
 
 require_once get_stylesheet_directory() . '/inc/martyrs-cpt.php';
 require_once get_stylesheet_directory() . '/inc/news-cpt.php';
+require_once get_stylesheet_directory() . '/inc/org-cpt.php';
 
 /**
  * Format post publish date in Jalali (Persian) calendar matching parent theme widgets.
@@ -106,20 +107,40 @@ add_shortcode( 'qomaram_org_intro', 'qomaram_org_intro_shortcode' );
 function qomaram_org_intro_shortcode( $atts = array() ) {
 	$atts = shortcode_atts(
 		array(
-			'title_light' => 'معرفی سازمان',
-			'title_bold'  => 'آرامستان‌های شهرداری قم',
+			'title_light' => 'معرفی',
+			'title_bold'  => 'آرامستان‌های قم',
 			'subtitle'    => 'سازمان آرامستان‌های بهشت معصومه (س) شهرداری قم',
 			'text'        => 'سازمان آرامستان‌های بهشت معصومه (س) شهرداری قم با هدف ارائه خدمات شایسته، دقیق و عزتمندانه به شهروندان و زائران گرامی، مدیریت امور تدفین، ساماندهی و نگهداری قطعات، ثبت و جستجوی الکترونیکی متوفیان و پاسداشت یاد و جایگاه والای شهدا و مفاخر این شهر مقدس را بر عهده دارد.',
-			'image'       => 'https://qomaram.ir/wp-content/uploads/2024/12/2134968.jpg',
+			'image'       => function_exists( 'qomaram_get_default_org_image_url' ) ? qomaram_get_default_org_image_url() : 'https://qomaram.ir/wp-content/uploads/2024/12/2134968.jpg',
 			'logo'        => 'https://qomaram.ir/wp-content/uploads/2024/04/1-1.png',
 			'cta_label'   => 'آشنایی بیشتر با سازمان',
-			'cta_url'     => home_url( '/%d8%af%d8%b1%d8%a8%d8%a7%d8%b1%d9%87-%d8%b3%d8%a7%d8%b2%d9%85%d8%a7%d9%86/' ),
+			'cta_url'     => function_exists( 'qomaram_get_org_directory_url' ) ? qomaram_get_org_directory_url() : home_url( '/cemeteries/' ),
 		),
 		$atts,
 		'qomaram_org_intro'
 	);
 
 	return qomaram_render_section_partial( 'template-parts/sections/org-intro', $atts );
+}
+
+add_shortcode( 'qomaram_org_directory', 'qomaram_org_directory_shortcode' );
+/**
+ * Shortcode for the searchable Qom Cemeteries & Organization directory (/cemeteries/).
+ *
+ * @param array $atts Shortcode attributes.
+ * @return string
+ */
+function qomaram_org_directory_shortcode( $atts = array() ) {
+	$atts = shortcode_atts(
+		array(
+			'title_light' => 'معرفی',
+			'title_bold'  => 'آرامستان‌های قم',
+		),
+		$atts,
+		'qomaram_org_directory'
+	);
+
+	return qomaram_render_section_partial( 'template-parts/sections/org-directory', $atts );
 }
 
 add_shortcode( 'qomaram_martyrs_section', 'qomaram_martyrs_section_shortcode' );
