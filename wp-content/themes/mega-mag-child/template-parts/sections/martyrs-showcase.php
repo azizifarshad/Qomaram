@@ -121,30 +121,18 @@ $next_id   = 'qomaram-next-' . $instance_id;
 	</div>
 
 	<div class="qomaram-martyrs__grid">
-		<aside class="qomaram-martyrs__aside">
-			<?php if ( '' !== trim( $poster ) ) : ?>
-				<div class="qomaram-martyrs__poster">
-					<img src="<?php echo esc_url( $poster ); ?>" alt="<?php echo esc_attr( $poster_badge ); ?>" loading="lazy" />
-					<?php if ( '' !== trim( $poster_badge ) ) : ?>
-						<span class="qomaram-martyrs__poster-badge"><?php echo esc_html( $poster_badge ); ?></span>
-					<?php endif; ?>
+		<?php if ( '' !== trim( $poster ) ) : ?>
+			<?php $poster_alt = trim( $title_light . ' ' . $title_bold ); ?>
+			<?php if ( '' !== trim( $more_url ) ) : ?>
+				<a class="qomaram-martyrs__poster-card" href="<?php echo esc_url( $more_url ); ?>" aria-label="<?php echo esc_attr( '' !== trim( $more_label ) ? $more_label : $poster_alt ); ?>">
+					<img src="<?php echo esc_url( $poster ); ?>" alt="<?php echo esc_attr( $poster_alt ); ?>" loading="lazy" />
+				</a>
+			<?php else : ?>
+				<div class="qomaram-martyrs__poster-card">
+					<img src="<?php echo esc_url( $poster ); ?>" alt="<?php echo esc_attr( $poster_alt ); ?>" loading="lazy" />
 				</div>
 			<?php endif; ?>
-
-			<div class="qomaram-martyrs__text-box">
-				<?php if ( '' !== trim( $text_title ) ) : ?>
-					<h3 class="qomaram-martyrs__text-title"><?php echo esc_html( $text_title ); ?></h3>
-				<?php endif; ?>
-				<?php if ( '' !== trim( $text ) ) : ?>
-					<p class="qomaram-martyrs__text"><?php echo wp_kses_post( $text ); ?></p>
-				<?php endif; ?>
-				<?php if ( '' !== trim( $more_label ) && '' !== trim( $more_url ) ) : ?>
-					<a class="qomaram-martyrs__more-link" href="<?php echo esc_url( $more_url ); ?>">
-						<?php echo esc_html( $more_label ); ?>
-					</a>
-				<?php endif; ?>
-			</div>
-		</aside>
+		<?php endif; ?>
 
 		<div class="qomaram-martyrs__slider-col">
 			<?php if ( ! empty( $slides ) ) : ?>

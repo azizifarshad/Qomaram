@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'QOMARAM_CHILD_ASSETS_VER', '2.4.0' );
+define( 'QOMARAM_CHILD_ASSETS_VER', '2.5.0' );
 
 require_once get_stylesheet_directory() . '/inc/martyrs-cpt.php';
 require_once get_stylesheet_directory() . '/inc/news-cpt.php';
@@ -142,7 +142,7 @@ function qomaram_martyrs_section_shortcode( $atts = array() ) {
 			'title_bold'     => 'شهدا',
 			'category'       => 'ghate-shohada',
 			'posts_per_page' => '8',
-			'poster'         => 'https://qomaram.ir/wp-content/uploads/2024/12/2134968.jpg',
+			'poster'         => '',
 			'poster_badge'   => '',
 			'text_title'     => '',
 			'text'           => '',
@@ -156,6 +156,11 @@ function qomaram_martyrs_section_shortcode( $atts = array() ) {
 
 	$atts['posts_per_page'] = max( 1, min( 12, absint( $atts['posts_per_page'] ) ) );
 	$atts['martyr_group']   = qomaram_normalize_martyr_group( $atts['martyr_group'] );
+
+	if ( '' === trim( $atts['poster'] ) ) {
+		$poster_file    = ( QOMARAM_GROUP_UNKNOWN === $atts['martyr_group'] ) ? 'poster-shohada-gomnam.jpg' : 'poster-ghate-shohada.jpg';
+		$atts['poster'] = get_stylesheet_directory_uri() . '/assets/images/' . $poster_file;
+	}
 
 	if ( '' === trim( $atts['more_url'] ) && 'martyrs' === $atts['source'] ) {
 		$atts['more_url'] = qomaram_get_group_directory_url( $atts['martyr_group'] );
